@@ -522,9 +522,9 @@ function abPanel(u){
 }
 /* the tiles to light up while aiming: range (aimSet) and the area of the chosen tile */
 function abTileCls(k){if(ui!=='aim'||!abSel)return null;const a=ABIL[abSel],out=[];
-  if(aimSet&&aimSet.has(k))out.push(a.side==='ally'?'hl':'atk');
+  if(aimSet&&aimSet.has(k))out.push(a.side==='ally'?'hl':'aba');/* abilities aim in orange, attacks in red */
   /* aimed by direction (Valiant Thrust, Overrun): light every tile each direction would hit, not just the first */
-  else if(a.aim==='dir'&&aimSet&&!abT){const u=byId(sel);if(u&&[...aimSet].some(t=>{const[x,y]=t.split(',').map(Number);return shapeTiles(u,abSel,x,y).some(([sx,sy])=>key(sx,sy)===k)}))out.push('atk')}
+  else if(a.aim==='dir'&&aimSet&&!abT){const u=byId(sel);if(u&&[...aimSet].some(t=>{const[x,y]=t.split(',').map(Number);return shapeTiles(u,abSel,x,y).some(([sx,sy])=>key(sx,sy)===k)}))out.push('aba')}
   if(abT){const u=byId(sel);if(u&&shapeTiles(u,abSel,abT.x,abT.y).some(([x,y])=>key(x,y)===k))out.push('tg','cur');if(a.side!=='self'&&k===key(abT.x,abT.y))out.push('cur')}
   return out}
 /* actions: open the list, pick an ability, use it */
