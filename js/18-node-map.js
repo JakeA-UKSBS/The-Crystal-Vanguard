@@ -1,13 +1,13 @@
 /* The branching node map and its screen */
 /* ---- node map ----
-   Acts 1 and 2: 15 floors, then a camp and the boss, laid out like Slay the Spire's map: 5-6 paths climb a 6-column grid,
-   stepping up, up-left or up-right without crossing, so rows hold different numbers of rooms and paths split and merge.
-   3-4 starting rooms, and at least 2 diamonds (a room that splits in two and joins back up two floors later).
+   Acts 1 and 2: 13 floors, then a camp and the boss, laid out like Slay the Spire's map: 4-5 paths climb a 6-column grid,
+   stepping up, up-left or up-right without crossing, so rows hold 2-3 rooms and paths split and merge.
+   3 starting rooms, and at least 2 diamonds (a room that splits in two and joins back up two floors later).
    Fixed floors (FIXED_FL): 1 is a battle, 8 a treasure room, and every TAVERN_EVERY floors a tavern (4 and 12, where one room is an armoury); taverns
    aren't rolled anywhere else. Every other room is rolled from ROOM_W, with its rules: no camp before floor 4, no elite before floor 6,
-   no camp on floor 14 (a camp follows 15), and no elite or camp twice in a row on any path. On top of the odds, every
+   no camp on floor 13 (the camp is floor 14), and no elite or camp twice in a row on any path. On top of the odds, every
    route must pass ROUTE_OK: 5-8 fights (elites count) and at least one camp. Act 3 stays a short straight road. */
-const FLOORS = 15,
+const FLOORS = 14,
   COLS = 6,
   TREASURE_FL = 8,
   TAVERN_EVERY = 4,
@@ -71,10 +71,10 @@ function routesOk(rows) {
 /* the shape: rows of {c (column), next:[indices in the row above]} */
 function genLayout() {
   for (let k = 0; k < 500; k++) {
-    const starts = shuffle([...Array(COLS).keys()]).slice(0, ri(3, 4)),
+    const starts = shuffle([...Array(COLS).keys()]).slice(0, 3),
       paths = [
         ...starts,
-        ...Array.from({ length: ri(5, 6) - starts.length }, () => pick(starts)),
+        ...Array.from({ length: ri(4, 5) - starts.length }, () => pick(starts)),
       ],
       E = new Set();
     for (let c of paths)
@@ -108,7 +108,7 @@ function genLayout() {
         .next.push(rows[r + 1].findIndex((n) => n.c === d));
     }
     rows.forEach((row) => row.forEach((n) => n.next.sort((a, b) => a - b)));
-    if (rows.some((row) => row.length < 2 || row.length > 5)) continue;
+    if (rows.some((row) => row.length < 2 || row.length > 3)) continue;
     /* diamonds: a room with two ways up that meet again on the floor after */
     let dia = 0;
     rows.slice(0, -2).forEach((row, r) =>
@@ -325,7 +325,7 @@ function mapScreen(preview) {
   tip(
     "map",
     "The road ahead",
-    "Click a glowing room to see what it is, then click it again to go there. 15 floors: fights (the red skull is an elite), events and camps that heal, with a tavern every 4 floors and a treasure room halfway. Then a camp and the boss.",
+    "Click a glowing room to see what it is, then click it again to go there. 13 floors: fights (the red skull is an elite), events and camps that heal, with a tavern every 4 floors and a treasure room halfway. Then a camp and the boss.",
   );
   mapEl.hidden = false;
   mapEl.style.background = `radial-gradient(ellipse at 50% 0%,${actBiome().bg},#121018 72%)`;
