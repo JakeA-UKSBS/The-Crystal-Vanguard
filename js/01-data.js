@@ -115,6 +115,10 @@ Object.assign(IT,{
   warHammer:{n:'War Hammer',t:'heavy',kind:'hammer',mt:8,hit:70,crit:0,r:[1,1],uses:30,wt:10,eff:['armoured']},
   huntingSpear:{n:'Hunting Spear',t:'pole',kind:'spear',mt:7,hit:85,crit:0,r:[1,1],uses:30,wt:6,eff:['beast']},
   holySword:{n:'Holy Sword',t:'blade',kind:'sword',mt:8,hit:80,crit:5,r:[1,1],uses:25,wt:6,eff:['infernal'],tint:'holy',holy:true},
+  gatorHook:{n:'Gator Hook',t:'pole',kind:'spear',mt:7,hit:85,crit:0,r:[1,1],uses:30,wt:6,eff:['scaled']},
+  woodsmansAxe:{n:'Woodsman’s Axe',t:'heavy',kind:'axe',mt:9,hit:70,crit:0,r:[1,1],uses:30,wt:8,eff:['plant']},
+  /* Bloodletter Axe: heals the wielder for a third of the damage it deals, like the dark sigils */
+  bloodletterAxe:{n:'Bloodletter Axe',t:'heavy',kind:'axe',mt:8,hit:70,crit:5,r:[1,1],uses:25,wt:9,drain:true},
   giantslayer:{n:'Giantslayer',t:'blade',kind:'greatsword',mt:9,hit:70,crit:0,r:[1,1],uses:25,wt:10,eff:['colossal'],tint:'steel'},
   farStaff:{n:'Far Staff',t:'spirit',kind:'staff',amt:10,r:[1,10],uses:15,tint:'mend'},
   /* two-handed swords (kind greatsword): heavy, hard-hitting blades. Zwei wields only these */
@@ -186,4 +190,4 @@ let BATTLE=null;
 
 
 /* armoury stock: upgrades only (nothing a unit starts with) */
-for(const k of ['stiletto', 'jadeJian', 'jadeFangs', 'claymore', 'flamberge', 'galeSword', 'steelKnives', 'throwingKnives', 'holySword', 'giantslayer', 'steelSpear', 'qiang', 'huntingSpear', 'javelin', 'steelHatchet', 'reaverAxe', 'warHammer', 'throwingAxe', 'tomahawk', 'hawkeyeBow', 'yewGreatbow', 'thunderSigil', 'farStaff', 'zweihander', 'flameSigil', 'blizzardSigil', 'tenebrousSeal', 'holySeal', 'regenStaff', 'rapidBow'])if(IT[k])IT[k].armoury=true;
+for(const k of ['stiletto', 'jadeJian', 'jadeFangs', 'claymore', 'flamberge', 'galeSword', 'steelKnives', 'throwingKnives', 'holySword', 'giantslayer', 'steelSpear', 'qiang', 'huntingSpear', 'gatorHook', 'woodsmansAxe', 'bloodletterAxe', 'javelin', 'steelHatchet', 'reaverAxe', 'warHammer', 'throwingAxe', 'tomahawk', 'hawkeyeBow', 'yewGreatbow', 'thunderSigil', 'farStaff', 'zweihander', 'flameSigil', 'blizzardSigil', 'tenebrousSeal', 'holySeal', 'regenStaff', 'rapidBow'])if(IT[k])IT[k].armoury=true;
