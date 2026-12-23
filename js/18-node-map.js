@@ -271,11 +271,26 @@ function relicHp() {
   if (!R("watermelon")) return;
   for (const u of run.roster || []) if (!u.melon) { u.melon = 1; u.maxhp += 2; u.hp += 2; }
 }
+/* where each room sits across the board (n.vx, %): rows are pulled in so the map tapers to a point at the start flag and at the boss,
+   like a kite-cut gem; rows squeezed tight are spaced evenly. n.x (the layout's own column) is left as it is. */
+function kiteX(M, Y, H) {
+  const hw = (y) => 50 * Math.sin((Math.PI * Math.min(Math.max(y, 0), H)) / H) ** 0.8,
+    half = (y) => Math.min(hw(y - 22), hw(y), hw(y + 22));
+  M.forEach((row, r) => {
+    if (row.length < 2) return row.forEach((n) => (n.vx = n.x));
+    const h = Math.max(0, half(Y(r)) - 6.5),
+      xs = row.map((n) => n.x),
+      lo = Math.min(...xs),
+      sp = Math.max(Math.max(...xs) - lo, 1),
+      w = Math.max(Math.min(sp, 2 * h), (row.length - 1) * 10.5);
+    row.forEach((n, i) => (n.vx = sp > 2 * h ? 50 + (i / (row.length - 1) - 0.5) * w : 50 + ((n.x - lo) / sp - 0.5) * w));
+  });
+}
 function mapScreen(preview) {
   relicHp();
   const M = run.map.rows,
-    RH = 92,
-    H = (M.length + 1) * RH + 124,
+    RH = 84,
+    H = (M.length + 1) * RH + 330,
     anyRoom = !preview && settings.dev,
     ok = preview
       ? []
@@ -283,7 +298,7 @@ function mapScreen(preview) {
         ? M.flatMap((row, r) => row.map((_, i) => ({ r, i })))
         : reachable(),
     isOk = (r, i) => ok.some((o) => o.r === r && o.i === i);
-  const Y = (r) => H - 36 - (r + 1) * RH - (r === M.length - 1 ? 50 : 0),
+  const Y = (r) => (r < 0 ? H - 40 : H - 192 - (r + 1) * RH - (r === M.length - 1 ? 100 : 0)),
     vis = new Set((run.path || []).map((p) => p.r + "," + p.i));
   /* rooms you can still get to from here (all of them before the first step); the rest, and their trails, are greyed out */
   const live = new Set();
@@ -295,6 +310,7 @@ function mapScreen(preview) {
       live.add(r + "," + i);
       (M[r][i].next || []).forEach((j) => M[r + 1] && st.push([r + 1, j]));
     }
+  kiteX(M, Y, H);
   const nodes =
     M.map((row, r) =>
       row
@@ -308,7 +324,7 @@ function mapScreen(preview) {
               !live.has(r + "," + i) && !vis.has(r + "," + i) ? "gone" : "",
               cur ? "cur" : "",
             ].join(" ");
-          return `<button type="button" class="${c}" style="left:${n.x}%;top:${Y(r)}px" data-n="${r},${i}" ${isOk(r, i) ? "" : 'tabindex="-1"'} aria-label="${NODE_N[n.t]}${cur ? " (you are here)" : ""}"><img ${picAttrs(nodeIcon(n.t), n.t === "boss" ? 116 : 24)}${n.t === "boss" ? bossNodeStyle() : ""} alt="">${cur ? `<i class="nflag"><img src="${flagArt()}" alt=""></i>` : ""}</button>`;
+          return `<button type="button" class="${c}" style="left:${n.vx}%;top:${Y(r)}px" data-n="${r},${i}" ${isOk(r, i) ? "" : 'tabindex="-1"'} aria-label="${NODE_N[n.t]}${cur ? " (you are here)" : ""}"><img ${picAttrs(nodeIcon(n.t), n.t === "boss" ? 116 : 24)}${n.t === "boss" ? bossNodeStyle() : ""} alt="">${cur ? `<i class="nflag"><img src="${flagArt()}" alt=""></i>` : ""}</button>`;
         })
         .join(""),
     ).join("") +
@@ -601,9 +617,9 @@ function drawTrails(M, Y, vis, live) {
         const m = M[r + 1] && M[r + 1][j];
         if (m)
           trail(
-            (n.x * W) / 100,
+            (n.vx * W) / 100,
             Y(r),
-            (m.x * W) / 100,
+            (m.vx * W) / 100,
             Y(r + 1),
             vis.has(r + "," + i) && vis.has(r + 1 + "," + j),
             !(live.has(r + "," + i) || vis.has(r + "," + i)) || !live.has(r + 1 + "," + j),
@@ -614,7 +630,7 @@ function drawTrails(M, Y, vis, live) {
   );
   M[0].forEach((n, i) =>
     //Bézier curve
-    trail(W / 2, Y(-1), (n.x * W) / 100, Y(0), vis.has("0," + i), !!run.pos && !vis.has("0," + i), [-1, 0, i]),
+    trail(W / 2, Y(-1), (n.vx * W) / 100, Y(0), vis.has("0," + i), !!run.pos && !vis.has("0," + i), [-1, 0, i]),
   );
   svg.innerHTML = out;
 }
