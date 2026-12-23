@@ -160,6 +160,7 @@ function itemRows(u,btn){
 }
 /* enemy card: its types, and what it's weak to or resists */
 const TAG_BEATEN={armoured:'Hammers',beast:'Hunting Spear, Bows',colossal:'Giantslayer',infernal:'Light',plant:'Fire',ice:'Fire',ooze:'Lightning',scaled:'Ice',crystal:'Shardbreaker Pick'};
+const TAG_BEATEN={armoured:'Hammers',beast:'Hunting Spear, Bows',colossal:'Giantslayer',infernal:'Light',plant:'Fire',ice:'Fire',ooze:'Magic (physical hits do half)',scaled:'Ice'};
 const EL_N={fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark'};
 function monTypes(u){if(u.team!=='e')return'';const tg=tagsOf(u),wk=[...new Set([...tg.map(t=>TAG_BEATEN[t]),...weakOf(u).map(e=>EL_N[e]||e)])].filter(Boolean),rs=resOf(u).map(e=>EL_N[e]||e);
   if(!tg.length&&!wk.length&&!rs.length)return'';

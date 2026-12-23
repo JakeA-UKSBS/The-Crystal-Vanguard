@@ -97,6 +97,7 @@ function effChart(){
   /* one row per kind of attack: what it is ×2 against (types, plus single monsters weak to that element) and who resists it (½) */
   const rows=[[['warHammer'],null,['armoured']],[['huntingSpear','shortBow','longbow','yewGreatbow','horseBow','rapidBow'],null,['beast']],[['giantslayer'],null,['colossal']],
     [['dawnSigil','holySword'],'light',['infernal']],[['fireSigil','firebrand'],'fire',['plant','ice']],[['shardbreakerPick'],null,['crystal']],[['stormSigil'],'lightning',['ooze']],[['frostSigil'],'ice',['scaled']]];
+    [['dawnSigil','holySword'],'light',['infernal']],[['fireSigil'],'fire',['plant','ice']],[['frostSigil'],'ice',['scaled']]];
   const rows=[[['warHammer'],null,['armoured']],[['huntingSpear','shortBow','longbow','yewGreatbow','horseBow','rapidBow'],null,['beast']],[['giantslayer'],null,['colossal']],[['gatorHook'],null,['scaled']],[['woodsmansAxe'],null,['plant']],
     [['dawnSigil','holySword'],'light',['infernal']],[['fireSigil'],'fire',['plant','ice']],[['stormSigil'],'lightning',['ooze']],[['frostSigil'],'ice',['scaled']]];
   const row=([ws,el,tags])=>{const ts=tags.map(t=>t==='colossal'?['Every 2×2 or 3×3 boss']:names(k=>tagsOf({cls:k}).includes(t))).flat(),

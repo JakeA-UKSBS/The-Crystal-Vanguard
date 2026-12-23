@@ -48,7 +48,7 @@ function minRange(u){let m=9;u.items.forEach(it=>{if((isWpn(it.k)||IT[it.k].t===
 function aura(u){if(u.team!=='p')return 0;const l=state.units.find(o=>has(o,'command')&&o.hp>0&&o.team===u.team&&o.id!==u.id);return l&&man(l,u)<=2?10:0}
 
 /* ---- body tags and effective damage ----
-   Monsters carry body tags; some weapons (and the slayer skills) are effective against a tag: ×2 weapon Mt (bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled, lightning vs oozes).
+   Monsters carry body tags; some weapons (and the slayer skills) are effective against a tag: ×2 weapon Mt (bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled).
    One-way for now: only your side (and green allies) deal effective hits; your own units have no tags. */
 const TAGS={armoured:{n:'Armoured'},beast:{n:'Beast'},colossal:{n:'Colossal'},infernal:{n:'Infernal'},plant:{n:'Plant'},ooze:{n:'Ooze'},ice:{n:'Ice'},scaled:{n:'Scaled'},crystal:{n:'Crystal'}};
 const BODY_TAGS={golem:['armoured'],snail:['armoured'],turtle:['armoured'],cubes:['armoured'],armor:['armoured'],beast:['beast'],gator:['scaled'],bear:['beast'],
@@ -57,14 +57,15 @@ const BODY_TAGS={golem:['armoured'],snail:['armoured'],turtle:['armoured'],cubes
 const TAG_FIX={BlightedTreant:['plant'],GreatTree:['plant'],HellHound:['beast','infernal'],IceGolem:['ice'],FrostWorm:['ice'],MagmaDragon:['infernal'],Lamia:['scaled'],
   SpiritFrog:[]/* a friendly summon */,Armadillo:['armoured'],Scorpion:['scaled'],Yeti:['beast'],AmethystCrystal:['crystal'],WardCrystal:['crystal']};
 function tagsOf(u){if(!u||!u.cls||u.cls.startsWith('G.'))return[];const C=CLS[u.cls]||{};let t=(TAG_FIX[u.cls]||BODY_TAGS[C.body]||[]).slice();if((u.sz||1)>1)t.push('colossal');return[...new Set(t)]}
-/* what a weapon (or an ability's element) is effective against: its own list, plus bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled, lightning vs oozes */
-function effOf(w){const o=(w&&w.eff||[]).slice();if(w&&w.t==='bow')o.push('beast');if(w&&w.el==='light')o.push('infernal');if(w&&w.el==='fire')o.push('plant','ice');if(w&&w.el==='ice')o.push('scaled');if(w&&w.el==='lightning')o.push('ooze');return o}
+/* what a weapon (or an ability's element) is effective against: its own list, plus bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled */
+function effOf(w){const o=(w&&w.eff||[]).slice();if(w&&w.t==='bow')o.push('beast');if(w&&w.el==='light')o.push('infernal');if(w&&w.el==='fire')o.push('plant','ice');if(w&&w.el==='ice')o.push('scaled');return o}
 const SLAYER={wolfsbane:'beast',stonebane:'armoured',fiendbane:'infernal',scalebane:'scaled'};
 /* elemental weaknesses: CLS weak is one element or a list (Ice Golem: fire) */
 const weakOf=u=>[].concat((CLS[u.cls]||{}).weak||[]);
 /* resistances: half damage from that element (fire monsters vs fire, frost monsters vs ice). Only your attacks on monsters */
 const resOf=u=>[].concat((CLS[u.cls]||{}).res||[]);
-const resHalf=(x,xw,y,d)=>x.team!=='e'&&xw&&xw.el&&resOf(y).includes(xw.el)?Math.floor(d/2):d;
+/* Oozes: physical hits sink into the mud (half damage); only magic gets through cleanly (their Res is 0) */
+const resHalf=(x,xw,y,d)=>x.team!=='e'&&xw&&(xw.el&&resOf(y).includes(xw.el)||!xw.mag&&tagsOf(y).includes('ooze'))?Math.floor(d/2):d;
 function effHit(x,xw,y){if(x.team==='e')return 0;if(xw&&(xw.el||xw.holy)&&weakOf(y).includes(xw.el||'light'))return 2;/* holy weapons (Holy Sword) count as light *//* elemental weakness (Ice Golem: fire) */const tg=tagsOf(y);if(!tg.length)return 0;const e=effOf(xw);for(const k in SLAYER)if(has(x,k))e.push(SLAYER[k]);
   const hit=tg.filter(t=>e.includes(t));if(!hit.length)return 0;return 2}
 /* br: every term that went into the numbers, as [label, value] lists, for the dev-mode breakdown panel */
