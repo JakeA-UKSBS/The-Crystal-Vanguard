@@ -38,7 +38,7 @@ $('#btnEnd').addEventListener('click',async()=>{if(busy||over||phase!=='player'|
   const left=state.units.filter(u=>u.team==='p'&&!u.acted).length;
   const m=await modal(`<h2>End your turn?</h2><p>${left?`${left} unit${left>1?'s have':' has'} not moved yet.`:'Every unit has moved.'}</p><div class="mbtns"><button type="button" data-m="no">No</button><button class="go" type="button" data-m="end">Yes, end turn</button></div>`);
   if(m==='end'&&!busy&&!over&&phase==='player')enemyPhase()});
-$('#btnDanger').addEventListener('click',()=>{danger=!danger;render();if(danger)tip('danger','Danger zone','Red tiles are where enemies can strike next turn. Click a tile, or move a unit onto one, to see which enemies they are.')});
+$('#btnDanger').addEventListener('click',()=>{danger=!danger;render();if(danger)tip('danger','Danger zone','Red tiles are where enemies can strike next turn, orange where their abilities can. Click a tile, or move a unit onto one, to see which enemies they are.')});
 /* the cog: options from anywhere (not while a dialog is open or a fight is playing out) */
 $('#cog').addEventListener('click',()=>{if(!modalEl.hidden)return;const screen=[...document.querySelectorAll('.nmap,.tav')].some(e=>!e.hidden);if(busy&&!screen&&titleEl.hidden)return;sfx('tick');optionsMenu(!titleEl.hidden)});
 /* view the act map mid-battle, then return to the fight */

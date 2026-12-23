@@ -8,10 +8,30 @@ Object.assign(IT,{
   /* Buckthor Moccasin's boots (his shop event) */
   fleetfootBoots:{n:'Fleetfoot Boots',t:'gear',kind:'boots',uses:1,gear:{spd:2},key:'travellersBoots'},
   ironshodBoots:{n:'Ironshod Boots',t:'gear',kind:'boots',uses:1,gear:{def:2},tint:'steel',key:'travellersBoots'},
-  ironGauntlets:{n:'Iron Gauntlets',t:'gear',kind:'gauntlet',uses:1,gear:{str:2},key:'ironGauntlets'}
+  ironGauntlets:{n:'Iron Gauntlets',t:'gear',kind:'gauntlet',uses:1,gear:{str:2},key:'ironGauntlets'},
+  focusRing:{n:'Focus Ring',t:'gear',kind:'ring',uses:1,gear:{mag:2},key:'focusRing'},
+  archersBracer:{n:'Archer’s Bracer',t:'gear',kind:'bracer',uses:1,gear:{skl:2},key:'archersBracer'},
+  luckyCharm:{n:'Lucky Charm',t:'gear',kind:'charm',uses:1,gear:{lck:3},key:'luckyCharm'},
+  keenLens:{n:'Keen Lens',t:'gear',kind:'lens',uses:1,gear:{crit:10},key:'keenLens'},
+  featherCloak:{n:'Feather Cloak',t:'gear',kind:'cloak',uses:1,gear:{avo:10},key:'featherCloak'}
 });
-const GEAR_N={def:'Def',res:'Res',spd:'Spd',mov:'Move',str:'Str'};
-function gearOf(u){const g={def:0,res:0,spd:0,mov:0,str:0},seen=new Set();
+/* stat gems: rare finds, used at once by whoever takes them (see stow): the stat goes up for the rest of the run */
+Object.assign(IT,{
+  garnet:{n:'Garnet',t:'gem',kind:'gem',uses:1,gem:{hp:5},key:'garnet'},
+  ruby:{n:'Ruby',t:'gem',kind:'gem',uses:1,gem:{str:2},key:'ruby'},
+  sapphire:{n:'Sapphire',t:'gem',kind:'gem',uses:1,gem:{mag:2},key:'sapphire'},
+  topaz:{n:'Topaz',t:'gem',kind:'gem',uses:1,gem:{skl:2},key:'topaz'},
+  emerald:{n:'Emerald',t:'gem',kind:'gem',uses:1,gem:{spd:2},key:'emerald'},
+  pearl:{n:'Pearl',t:'gem',kind:'gem',uses:1,gem:{lck:3},key:'pearl'},
+  onyx:{n:'Onyx',t:'gem',kind:'gem',uses:1,gem:{def:2},key:'onyx'},
+  opal:{n:'Opal',t:'gem',kind:'gem',uses:1,gem:{res:2},key:'opal'}
+});
+const STAT_GEMS=['garnet','ruby','sapphire','topaz','emerald','pearl','onyx','opal'];
+const GEM_N={hp:'HP',str:'Str',mag:'Mag',skl:'Skl',spd:'Spd',lck:'Lck',def:'Def',res:'Res'};
+const gemText=x=>Object.entries(x.gem).map(([s,v])=>`+${v} ${GEM_N[s]}`).join(', ');
+function useGem(u,k){for(const[s,v]of Object.entries(IT[k].gem)){if(s==='hp'){u.maxhp+=v;u.hp+=v}else u[s]+=v}}
+const GEAR_N={def:'Def',res:'Res',spd:'Spd',mov:'Move',str:'Str',mag:'Mag',skl:'Skl',lck:'Lck',crit:'Crit',avo:'Avoid'};
+function gearOf(u){const g={def:0,res:0,spd:0,mov:0,str:0,mag:0,skl:0,lck:0,crit:0,avo:0},seen=new Set();
   for(const it of u.items||[]){const x=IT[it.k];if(!x||x.t!=='gear'||seen.has(it.k))continue;seen.add(it.k);for(const s in x.gear)g[s]+=x.gear[s]}return g}
 const gearText=x=>Object.entries(x.gear).map(([s,v])=>`${v>0?'+':''}${v} ${GEAR_N[s]}`).join(', ');
 const tradable=k=>!WTYPES.includes(IT[k].t)&&IT[k].t!=='spirit'&&IT[k].t!=='instrument';
@@ -34,7 +54,7 @@ async function tradeWith(u){
 /* ---- skill rewards: a unit learns a skill from its role's list (ROLES[role].skills in 14-classes.js) ---- */
 const roleOfU=u=>{const c=u.cast&&castDef(u.cast);return(c?c.cls:u.cls).split('.')[1]};
 /* SKILL_POOL: a character with their own list instead of their role's (Raptor: a duelist, no tank skills) */
-const SKILL_POOL={raptor:['swiftStriker','ambush','flurry','focus','wolfsbane','earlyEdge']};
+const SKILL_POOL={raptor:['swiftStriker','ambush','flurry','focus','wolfsbane','scalebane','earlyEdge']};
 const roleSkills=u=>((u.cast&&SKILL_POOL[u.cast])||(ROLES[roleOfU(u)]||{}).skills||[]).filter(k=>SKILLS[k]&&!has(u,k));
 async function learnSkill(title){
   for(;;){
