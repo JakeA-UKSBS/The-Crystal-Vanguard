@@ -58,7 +58,7 @@ const TAG_FIX={BlightedTreant:['plant'],GreatTree:['plant'],HellHound:['beast','
 function tagsOf(u){if(!u||!u.cls||u.cls.startsWith('G.'))return[];const C=CLS[u.cls]||{};let t=(TAG_FIX[u.cls]||BODY_TAGS[C.body]||[]).slice();if((u.sz||1)>1)t.push('colossal');return[...new Set(t)]}
 /* what a weapon (or an ability's element) is effective against: its own list, plus bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled, lightning vs oozes */
 function effOf(w){const o=(w&&w.eff||[]).slice();if(w&&w.t==='bow')o.push('beast');if(w&&w.el==='light')o.push('infernal');if(w&&w.el==='fire')o.push('plant','ice');if(w&&w.el==='ice')o.push('scaled');if(w&&w.el==='lightning')o.push('ooze');return o}
-const SLAYER={wolfsbane:'beast',stonebane:'armoured',fiendbane:'infernal'};
+const SLAYER={wolfsbane:'beast',stonebane:'armoured',fiendbane:'infernal',scalebane:'scaled'};
 /* elemental weaknesses: CLS weak is one element or a list (Ice Golem: fire) */
 const weakOf=u=>[].concat((CLS[u.cls]||{}).weak||[]);
 /* resistances: half damage from that element (fire monsters vs fire, frost monsters vs ice). Only your attacks on monsters */
