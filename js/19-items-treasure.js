@@ -42,7 +42,7 @@ const weaponOf=u=>u.items.find(it=>(isWpn(it.k)||IT[it.k].t==='spirit')&&canUse(
 
 /* ---- treasure: the vault always holds a relic (an item only if every common/uncommon relic is already owned) ---- */
 async function treasureNode(){
-  const pool=['claymore','steelHatchet','steelSpear','yewGreatbow','jadeJian','greatsword','claymore','zweihander','flamberge','javelin','javelin','throwingAxe','throwingAxe','stormSigil','runeCrook','salve','qiang','reaverAxe','hawkeyeBow','warHammer','huntingSpear','giantslayer','holySword','stiletto','tomahawk','steelKnives','galeSword','leatherArmour','chainmail','wardingCloak','travellersBoots','ironGauntlets'];
+  const pool=['claymore','steelHatchet','steelSpear','yewGreatbow','jadeJian','greatsword','claymore','zweihander','flamberge','javelin','javelin','throwingAxe','throwingAxe','stormSigil','runeCrook','salve','qiang','reaverAxe','hawkeyeBow','warHammer','huntingSpear','giantslayer','firebrand','holySword','stiletto','tomahawk','steelKnives','galeSword','leatherArmour','chainmail','wardingCloak','travellersBoots','ironGauntlets'];
   const mk=()=>{const rp=relicPool(['c','u']);if(rp.length)return'relic:'+pick(rp);return pick(pool.filter(k=>!isWpn(k)&&IT[k].t!=='spirit'||run.roster.some(u=>canUse(u,k))&&!squadHas(k)))};
   let k=mk();
   for(;;){
