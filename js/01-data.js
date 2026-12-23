@@ -169,6 +169,7 @@ Object.assign(SKILLS,{
   wolfsbane:{n:'Wolfsbane',d:'Effective (×2) against Beasts.'},
   fiendbane:{n:'Fiendbane',d:'Effective (×2) against Infernal foes.'},
   stonebane:{n:'Stonebane',d:'Effective (×2) against Armoured foes.'},
+  scalebane:{n:'Scalebane',d:'Effective (×2) against Scaled foes (crocs, gators, Lamia).'},
   guardian:{n:'Guardian',d:'Adjacent allies take 2 less damage.'}
 });
 /* PROMO_LV: level a unit can promote at */
