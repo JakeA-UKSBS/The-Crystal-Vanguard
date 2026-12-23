@@ -24,7 +24,7 @@ const GREAT_CLS=['Mercenary','Warrior'];
 const kindOk=(u,k)=>{const w=IT[k];if(!u.cast||w.t!=='blade'||w.kind!=='greatsword')return true;return GREAT_CLS.includes(CLS[u.cls].n)};
 /* signature elements: only Drecken wields lightning sigils, only Yvaine ice ones */
 const EL_OWNER={lightning:'drecken',ice:'yvaine',fire:'klaus',dark:'morrigan',light:'maelis'};/* each element's sigils belong to one caster */
-const canUse=(u,k)=>CLS[u.cls].w.includes(IT[k].t)&&kindOk(u,k)&&(!IT[k].owner||u.cast===IT[k].owner)&&/* owner: one character's own weapon */(!EL_OWNER[IT[k].el]||u.team!=='p'||u.cast===EL_OWNER[IT[k].el])/* enemies keep their own sigils */&&(!u.cast||!ONLY_KIND[u.cast]||!WTYPES.includes(IT[k].t)||ONLY_KIND[u.cast].includes(IT[k].kind));
+const canUse=(u,k)=>CLS[u.cls].w.includes(IT[k].t)&&kindOk(u,k)&&(!IT[k].owner||u.cast===IT[k].owner)&&/* owner: one character's own weapon */(!EL_OWNER[IT[k].el]||IT[k].t!=='art'/* only sigils are tied to a caster (the Firebrand is a sword) */||u.team!=='p'||u.cast===EL_OWNER[IT[k].el])/* enemies keep their own sigils */&&(!u.cast||!ONLY_KIND[u.cast]||!WTYPES.includes(IT[k].t)||ONLY_KIND[u.cast].includes(IT[k].kind));
 /* ---- height (Ogre/FFTA style) ----
    Each tile has a height level (hOf). A unit can only step up or down JUMP levels at a time (fliers ignore it).
    Attacking from above: +10 Hit and +1 damage per level (max 3); from below: -10 Hit (however far below).
@@ -50,11 +50,12 @@ function aura(u){if(u.team!=='p')return 0;const l=state.units.find(o=>has(o,'com
 /* ---- body tags and effective damage ----
    Monsters carry body tags; some weapons (and the slayer skills) are effective against a tag: ×2 weapon Mt (bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled).
    One-way for now: only your side (and green allies) deal effective hits; your own units have no tags. */
-const TAGS={armoured:{n:'Armoured'},beast:{n:'Beast'},colossal:{n:'Colossal'},infernal:{n:'Infernal'},plant:{n:'Plant'},ooze:{n:'Ooze'},ice:{n:'Ice'},scaled:{n:'Scaled'}};
+const TAGS={armoured:{n:'Armoured'},beast:{n:'Beast'},colossal:{n:'Colossal'},infernal:{n:'Infernal'},plant:{n:'Plant'},ooze:{n:'Ooze'},ice:{n:'Ice'},scaled:{n:'Scaled'},crystal:{n:'Crystal'}};
 const BODY_TAGS={golem:['armoured'],snail:['armoured'],turtle:['armoured'],cubes:['armoured'],armor:['armoured'],beast:['beast'],gator:['scaled'],bear:['beast'],
-  hawk:['beast'],dragon:['beast'],sentinel:['armoured'],flame:['infernal'],mud:['ooze']};
+  hawk:['beast'],dragon:['beast'],sentinel:['armoured'],flame:['infernal'],mud:['ooze'],crystal:['crystal']};
 /* ice: frost creatures, burned by fire. scaled: alligators and crocs, slowed by cold (weak to ice) */
-const TAG_FIX={BlightedTreant:['plant'],GreatTree:['plant'],HellHound:['beast','infernal'],IceGolem:['ice'],FrostWorm:['ice'],MagmaDragon:['infernal'],Lamia:['scaled']};
+const TAG_FIX={BlightedTreant:['plant'],GreatTree:['plant'],HellHound:['beast','infernal'],IceGolem:['ice'],FrostWorm:['ice'],MagmaDragon:['infernal'],Lamia:['scaled'],
+  SpiritFrog:[]/* a friendly summon */,Armadillo:['armoured'],Scorpion:['scaled'],Yeti:['beast'],AmethystCrystal:['crystal'],WardCrystal:['crystal']};
 function tagsOf(u){if(!u||!u.cls||u.cls.startsWith('G.'))return[];const C=CLS[u.cls]||{};let t=(TAG_FIX[u.cls]||BODY_TAGS[C.body]||[]).slice();if((u.sz||1)>1)t.push('colossal');return[...new Set(t)]}
 /* what a weapon (or an ability's element) is effective against: its own list, plus bows vs beasts, light vs infernal, fire vs plants and ice creatures, ice vs scaled */
 function effOf(w){const o=(w&&w.eff||[]).slice();if(w&&w.t==='bow')o.push('beast');if(w&&w.el==='light')o.push('infernal');if(w&&w.el==='fire')o.push('plant','ice');if(w&&w.el==='ice')o.push('scaled');return o}
