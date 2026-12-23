@@ -290,7 +290,7 @@ function mapScreen(preview) {
   relicHp();
   const M = run.map.rows,
     RH = 84,
-    H = (M.length + 1) * RH + 280,
+    H = (M.length + 1) * RH + 330,
     anyRoom = !preview && settings.dev,
     ok = preview
       ? []
@@ -298,7 +298,7 @@ function mapScreen(preview) {
         ? M.flatMap((row, r) => row.map((_, i) => ({ r, i })))
         : reachable(),
     isOk = (r, i) => ok.some((o) => o.r === r && o.i === i);
-  const Y = (r) => (r < 0 ? H - 40 : H - 192 - (r + 1) * RH - (r === M.length - 1 ? 50 : 0)),
+  const Y = (r) => (r < 0 ? H - 40 : H - 192 - (r + 1) * RH - (r === M.length - 1 ? 100 : 0)),
     vis = new Set((run.path || []).map((p) => p.r + "," + p.i));
   /* rooms you can still get to from here (all of them before the first step); the rest, and their trails, are greyed out */
   const live = new Set();

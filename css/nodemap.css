@@ -577,14 +577,14 @@
 .nmap .nm-scroll .nd.n-boss::before {
   content: "";
   position: absolute;
-  inset: -30px -30px -22px;
+  inset: -40px -54px -84px;
   z-index: -2;
   pointer-events: none;
   clip-path: polygon(24% 4%, 76% 4%, 97% 30%, 50% 97%, 3% 30%);
   background: linear-gradient(#f3d27a, #a87a2a);
 } /* the gem's gold rim */
 .nmap .nm-scroll .nd.n-boss::after {
-  inset: -25px -25px -17px;
+  inset: -35px -49px -79px;
   clip-path: polygon(25.6% 6.7%, 74.4% 6.7%, 94.2% 31.2%, 50% 94.2%, 5.8% 31.2%); /* a 💎 */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg stroke='rgba(255,220,200,.75)' stroke-width='1.6' vector-effect='non-scaling-stroke'%3E%3Cline x1='3' y1='30' x2='97' y2='30' vector-effect='non-scaling-stroke'/%3E%3Cline x1='3' y1='30' x2='24' y2='4' vector-effect='non-scaling-stroke'/%3E%3Cline x1='24' y1='4' x2='37' y2='30' vector-effect='non-scaling-stroke'/%3E%3Cline x1='37' y1='30' x2='50' y2='4' vector-effect='non-scaling-stroke'/%3E%3Cline x1='50' y1='4' x2='63' y2='30' vector-effect='non-scaling-stroke'/%3E%3Cline x1='63' y1='30' x2='76' y2='4' vector-effect='non-scaling-stroke'/%3E%3Cline x1='76' y1='4' x2='97' y2='30' vector-effect='non-scaling-stroke'/%3E%3Cline x1='3' y1='30' x2='50' y2='97' vector-effect='non-scaling-stroke'/%3E%3Cline x1='20' y1='30' x2='50' y2='97' vector-effect='non-scaling-stroke'/%3E%3Cline x1='37' y1='30' x2='50' y2='97' vector-effect='non-scaling-stroke'/%3E%3Cline x1='63' y1='30' x2='50' y2='97' vector-effect='non-scaling-stroke'/%3E%3Cline x1='80' y1='30' x2='50' y2='97' vector-effect='non-scaling-stroke'/%3E%3Cline x1='97' y1='30' x2='50' y2='97' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100%,
