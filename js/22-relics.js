@@ -180,8 +180,8 @@ const salveAmt = (k) => IT[k].amt + (R("poultice") ? 2 : 0);
 const R = (id) => !!(run && run.relics && run.relics.includes(id));
 /* a unit's Lck in a fight: the Lucky Cat gives your units +1 */
 /* Skl from relics: the Day Cat's Favour gives your units +1 */
-const SKB = (u) => (u.team === "p" && R("sunCat") ? 1 : 0);
-const LK = (u) => u.lck + (u.team === "p" && R("Lucky_cat") ? 1 : 0);
+const SKB = (u) => (u.team === "p" && R("sunCat") ? 1 : 0) + gearOf(u).skl; /* bonus Skl: Sun Cat, gear */
+const LK = (u) => u.lck + (u.team === "p" && R("Lucky_cat") ? 1 : 0) + gearOf(u).lck;
 /* gold dropped by defeated enemies: about 15g a battle (10g from Ascension 3), handed out over the kills, with
    whatever is left dropping from the last enemy. It goes to state.gold and is paid out with the win. */
 const GOLD_DROPS = () => (A(3) ? 10 : 15);
