@@ -27,7 +27,7 @@ const full=u=>u.items.length>=5?'Inventory full':null;
 /* the equipped weapon can be swapped out too, as long as the unit is left with at least one weapon (or staff) it can use;
    the next one in the bag is then equipped */
 const usableWpn=(u,k)=>(isWpn(k)||IT[k].t==='spirit')&&canUse(u,k);
-async function stow(u,k){if(u.items.length<5){u.items.push({k,u:IT[k].uses});return true}
+async function stow(u,k){if(IT[k].gem){useGem(u,k);return true}/* a gem is used on the spot, no bag space */if(u.items.length<5){u.items.push({k,u:IT[k].uses});return true}
   const eq=eqIdx(u),keeps=i=>[...u.items.filter((_,j)=>j!==i).map(it=>it.k),k].some(x=>usableWpn(u,x));
   const m=await modal(`<h2>${u.name}’s bag is full</h2><p>Swap something out for the <b>${IT[k].n}</b>? The item you swap out is left behind.</p><div class="draft">${u.items.map((it,i)=>`<button type="button" class="dcard" data-m="s${i}"${keeps(i)?'':' disabled'}><div class="dimg"><img src="${icon(it.k)}" alt=""></div><div class="dtxt"><span>${itemText(it.k)}${IT[it.k].t==='item'?` <span class="uses">${it.u}/${IT[it.k].uses}</span>`:''}${i===eq?' <b>(equipped)</b>':''}${keeps(i)?'':' <b>(only weapon)</b>'}</span></div></button>`).join('')}</div><div class="mbtns"><button type="button" data-m="skip">Don’t swap</button></div>`);
   if(m==='skip')return false;const n=+m.slice(1),out=u.items[n];u.items.splice(n,1,{k,u:IT[k].uses});toast(`${u.name} leaves the ${IT[out.k].n} behind`);
@@ -43,7 +43,10 @@ const weaponOf=u=>u.items.find(it=>(isWpn(it.k)||IT[it.k].t==='spirit')&&canUse(
 /* ---- treasure: the vault always holds a relic (an item only if every common/uncommon relic is already owned) ---- */
 async function treasureNode(){
   const pool=['claymore','steelHatchet','steelSpear','yewGreatbow','jadeJian','greatsword','claymore','zweihander','flamberge','javelin','javelin','throwingAxe','throwingAxe','stormSigil','runeCrook','salve','qiang','reaverAxe','hawkeyeBow','warHammer','huntingSpear','giantslayer','firebrand','holySword','stiletto','tomahawk','steelKnives','galeSword','leatherArmour','chainmail','wardingCloak','travellersBoots','ironGauntlets'];
+  const pool=['claymore','steelHatchet','steelSpear','yewGreatbow','jadeJian','greatsword','claymore','zweihander','flamberge','javelin','javelin','throwingAxe','throwingAxe','stormSigil','runeCrook','salve','qiang','reaverAxe','hawkeyeBow','warHammer','huntingSpear','gatorHook','woodsmansAxe','bloodletterAxe','giantslayer','holySword','stiletto','tomahawk','steelKnives','galeSword','leatherArmour','chainmail','wardingCloak','travellersBoots','ironGauntlets'];
   const mk=()=>{const rp=relicPool(['c','u']);if(rp.length)return'relic:'+pick(rp);return pick(pool.filter(k=>!isWpn(k)&&IT[k].t!=='spirit'||run.roster.some(u=>canUse(u,k))&&!squadHas(k)))};
+  const pool=['claymore','steelHatchet','steelSpear','yewGreatbow','jadeJian','greatsword','claymore','zweihander','flamberge','javelin','javelin','throwingAxe','throwingAxe','stormSigil','runeCrook','salve','qiang','reaverAxe','hawkeyeBow','warHammer','huntingSpear','giantslayer','holySword','stiletto','tomahawk','steelKnives','galeSword','leatherArmour','chainmail','wardingCloak','travellersBoots','ironGauntlets','focusRing','archersBracer','luckyCharm','keenLens','featherCloak'];
+  const mk=()=>{if(rand()<.08)return pick(STAT_GEMS);/* a rare stat gem */const rp=relicPool(['c','u']);if(rp.length)return'relic:'+pick(rp);return pick(pool.filter(k=>!isWpn(k)&&IT[k].t!=='spirit'||run.roster.some(u=>canUse(u,k))&&!squadHas(k)))};
   let k=mk();
   for(;;){
     const row=k.startsWith('skill:')?`<img src="${icon('ascensionFragment')}" alt=""><span><b>${SKILLS[k.slice(6)].n}</b> · ${rwTag('skill')} · ${SKILLS[k.slice(6)].d}</span>`:k.startsWith('relic:')?`<img src="${relicArt(k.slice(6))}" alt=""><span><b>${RELICS[k.slice(6)].n}</b> · ${rwTag('artifact')} · ${RELICS[k.slice(6)].d}</span>`:`<img src="${icon(k)}" alt=""><span>${itemText(k)}</span>`;
@@ -52,7 +55,7 @@ async function treasureNode(){
     if(k.startsWith('skill:')){if(await allocSkill(k.slice(6)))return;continue}
     if(k.startsWith('relic:')){const r=k.slice(6);(run.relics=run.relics||[]).push(r);sfx('fanfare');toast(`${RELICS[r].n} obtained`);return}
     const kd=isWpn(k)?'weapon':'item',u=await pickUnit(`Who carries the ${rwTag(kd,IT[k].n)}?`,'If their bag is full, you can swap something out.',u=>isWpn(k)&&!canUse(u,k)?'Can’t wield it':null,'Leave it',undefined,kd);
-    if(!u)return;if(!await stow(u,k))continue;sfx('item');toast(`${u.name} takes the ${IT[k].n}`);return;
+    if(!u)return;if(!await stow(u,k))continue;sfx('item');toast(IT[k].gem?`${u.name} uses the ${IT[k].n}: ${gemText(IT[k])}`:`${u.name} takes the ${IT[k].n}`);return;
   }
 }
 

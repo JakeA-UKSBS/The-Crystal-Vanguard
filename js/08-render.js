@@ -226,9 +226,10 @@ function itemInfo(u,k){
   const x=IT[k];
   if(x.t==="item")return`<b>${x.n}</b> · Restores ${salveAmt(k)} HP and cures poison. Usable on the map between fights too.`;
   if(x.t==='gear')return`<b>${x.n}</b> · Gear · ${gearText(x)} while carried. Can be traded.`;
+  if(x.t==='gem')return`<b>${x.n}</b> · Stat gem · ${gemText(x)} for good, used by whoever takes it.`;
   if(x.t==='spirit')return`<b>${x.n}</b> · ${TN.spirit} · Heals ${x.amt} HP${x.regen?`, then ${x.regen} HP a turn for 3 turns`:''} · Rng ${rngTxt(x.r)}`+(canUse(u,k)?'':` · ${u.name} can't use this.`);
   if(x.t==='instrument')return`<b>${x.n}</b> · ${TN.instrument} · Can't attack or heal; used for songs.`;
-  return`<b>${x.n}</b> · ${TN[x.t]}${x.el?' · '+ELN[x.el]:''} · Mt ${x.mt} · Hit ${x.hit} · Crit ${x.crit||0} · Wt ${x.wt||0} · Rng ${rngTxt(x.r)}${x.wt&&u.str!=null&&wtOver(u,x)?` · ${u.name} loses ${wtOver(u,x)} Spd`:''}${x.brave?' · Strikes twice in a row':''}${x.mag?' · Uses Mag':''}${x.quick?` · +${x.quick} Spd for doubling`:''}${x.thrown?' · Thrown':''}${effOf(x).length?` · <span class="effv">Effective vs ${effOf(x).map(t=>TAGS[t].n).join(', ')}</span>`:''}`+(canUse(u,k)?'':` · ${u.name} can't wield this.`);
+  return`<b>${x.n}</b> · ${TN[x.t]}${x.el?' · '+ELN[x.el]:''} · Mt ${x.mt} · Hit ${x.hit} · Crit ${x.crit||0} · Wt ${x.wt||0} · Rng ${rngTxt(x.r)}${x.wt&&u.str!=null&&wtOver(u,x)?` · ${u.name} loses ${wtOver(u,x)} Spd`:''}${x.brave?' · Strikes twice in a row':''}${x.mag?' · Uses Mag':''}${x.quick?` · +${x.quick} Spd for doubling`:''}${x.thrown?' · Thrown':''}${x.drain?' · Heals a third of the damage it deals':''}${effOf(x).length?` · <span class="effv">Effective vs ${effOf(x).map(t=>TAGS[t].n).join(', ')}</span>`:''}`+(canUse(u,k)?'':` · ${u.name} can't wield this.`);
 }
 function drawSheet(){
   const u=byId(sheetU),el=sheetEl();if(!u){closeSheet();return}

@@ -95,7 +95,7 @@ function placeSpan(x,y){const n=itemAt(x,y),it=DECOR_ITEMS[n-1],on=(a,b)=>itemAt
       transform:(dx?`matrix(${TW/2/T},${TH/2/T},${-TW/2/T},${TH/2/T},0,0)`:`matrix(${-TW/2/T},${TH/2/T},${TW/2/T},${TH/2/T},0,0)`)+` translate(${(s0-i-E)*T}px,0)`});boardEl.appendChild(d)}}
 /* chests (Admurin's snowy chests, placed with the map editor's Items tool): a side objective. A unit of yours that ends its move on one
    opens it: 15 gold and an item, added to the spoils */
-const CHEST_LOOT=['salve','salve','salve','claymore','steelHatchet','steelSpear','yewGreatbow','javelin','throwingAxe','throwingKnives','leatherArmour','wardingCloak','travellersBoots'];
+const CHEST_LOOT=['salve','salve','salve','claymore','steelHatchet','steelSpear','yewGreatbow','javelin','throwingAxe','throwingKnives','leatherArmour','wardingCloak','travellersBoots','focusRing','archersBracer','luckyCharm','keenLens','featherCloak'];
 /* chests have the snow brushed off (art/props/chest-*.png) except in the Frostveil Reaches, which keep Admurin's snowy ones (chest-*-snow) */
 const chestProp=(it,open)=>it[0]+(BATTLE&&BATTLE.biome==='snow'&&ART_PNG.has('props/'+it[0]+'-snow')?'-snow':'')+(open?'-open':'');
 const chestOpened=(x,y)=>!!(state&&state.chests&&state.chests.includes(key(x,y)));
@@ -106,7 +106,7 @@ function openChest(u){const it=DECOR_ITEMS[itemAt(u.x,u.y)-1];if(u.team!=='p'||!
   if(BATTLE.chest&&key(...BATTLE.chest)===key(u.x,u.y)){const ok=k=>k!=='anvil'/* no mid-battle forge pick */,r=pick(relicPool(['u']).filter(ok))||pick(relicPool(['c']).filter(ok));if(r){run.relics.push(r);sfx('item');notify('Chest opened',`${RELICS[r].n}: ${RELICS[r].d}`,relicArt(r))}return}
   /* relic chests (BATTLE.relicChests, e.g. The Breach's side room): a common relic and a salve */
   if(BATTLE.relicChests){const ok=k=>k!=='anvil',r=pick(relicPool(['c']).filter(ok));(state.loot=state.loot||[]).push('salve');if(r){run.relics.push(r);sfx('item');notify('Chest opened',`${RELICS[r].n}: ${RELICS[r].d} And a salve, added to the spoils.`,relicArt(r))}else{sfx('item');notify('Chest opened','A salve, added to the spoils.',icon('salve'))}return}
-  const k=pick(CHEST_LOOT);(state.loot=state.loot||[]).push(k);state.gold=(state.gold||0)+15;
+  const k=rand()<.1?pick(STAT_GEMS):pick(CHEST_LOOT);/* 1 chest in 10 holds a stat gem */(state.loot=state.loot||[]).push(k);state.gold=(state.gold||0)+15;
   const im=[...boardEl.querySelectorAll('img.prop[data-p="decor"]')].find(e=>e.dataset.k===key(u.x,u.y));if(im)im.src='art/props/'+chestProp(it,1)+'.png';
   sfx('item');notify('Chest opened',`${IT[k].n} and 15 gold, added to the spoils.`,icon(k))}
 /* a flat piece (lily pad, bone) lies on the tile's centre; an upright one stands with its base just below it (ART_BASE: px lower, for squat art
