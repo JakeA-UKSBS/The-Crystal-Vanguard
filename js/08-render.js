@@ -62,7 +62,16 @@ function featGround(k,x,y){if(['cactus','mangrove'].includes(k))return null;cons
 const SIDEC={};
 function sideColor(src,cb){if(SIDEC[src])return cb(SIDEC[src]);const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=1;const cx=cv.getContext('2d');cx.drawImage(im,0,0,1,1);let d;try{d=cx.getImageData(0,0,1,1).data}catch(_){return}/* opened from file://: PNG art can't be read back, keep the default */cb(SIDEC[src]=`rgb(${d[0]},${d[1]},${d[2]})`)};im.src=src}
 function threatMap(){const m=new Map();for(const e of state.units.filter(u=>u.team==='e'&&u.hp>0&&!u.fresh&&!unseen(u))){const ms=reach(e),all=new Set([...ms,...fringeOf(e,ms)]);for(const k of all){if(!m.has(k))m.set(k,[]);m.get(k).push(e.id)}}return m}
-function threatLine(k){const ids=danger&&threatMap().get(k);if(!ids||!ids.length)return danger?'<p class="hint">No enemy can reach this tile next turn.</p>':'';return`<p class="hint" style="color:#f0a08a">In reach of ${ids.length} enem${ids.length>1?'ies':'y'}: <b>${ids.map(i=>byId(i).name).join(', ')}</b> (ringed in red).</p>`}
+/* Danger, in orange: tiles an enemy's damaging ability (ready now) could hit next turn, from anywhere it can move to */
+function abThreatSet(){const s=new Set();
+  for(const e of state.units.filter(u=>u.team==='e'&&u.hp>0&&!u.fresh&&!unseen(u)&&MKITS[u.cls]&&!hasSt(u,'challenged'))){let P=null;
+    for(const id of MKITS[e.cls]){const a=ABIL[id];if(!a.dmg||a.side==='ally'||(e.cd||{})[id]>0||a.when&&!a.when(e))continue;
+      P=P||[...reach(e)].map(k=>k.split(',').map(Number));const from=a.side==='tile'?[[e.x,e.y]]:P,[r0,r1]=abRange(e,id)||[0,0];
+      for(const[x,y]of from){const v={...e,x,y},put=t=>t.forEach(([sx,sy])=>s.add(key(sx,sy)));
+        if(a.side==='self'){put(shapeTiles(v,id,x,y));continue}
+        const R=r1+(e.sz||1);for(let ty=y-R;ty<=y+R;ty++)for(let tx=x-R;tx<=x+R;tx++){if(!inB(tx,ty))continue;const d=man(v,{x:tx,y:ty});if(d>=r0&&d<=r1)put(shapeTiles(v,id,tx,ty))}}}}
+  return s}
+function threatLine(k){const ids=danger&&threatMap().get(k);if((!ids||!ids.length)&&danger&&abThreatSet().has(k))return'<p class="hint" style="color:#f5b06a">An enemy ability could hit this tile next turn (orange).</p>';if(!ids||!ids.length)return danger?'<p class="hint">No enemy can reach this tile next turn.</p>':'';return`<p class="hint" style="color:#f0a08a">In reach of ${ids.length} enem${ids.length>1?'ies':'y'}: <b>${ids.map(i=>byId(i).name).join(', ')}</b> (ringed in red).</p>`}
 /* 2x2 bosses: scale the art so the creature itself fills its whole 2x2 footprint (art has empty margins) */
 const FILLS={};
 function fillBox(img,src,flip){const go=f=>{if(img.dataset.s!==src)return;img.style.transformOrigin=`${f.cx}% ${f.by}%`;img.style.transform=`translate(${50-f.cx}%,${100-f.by}%) scale(${f.k*(flip?-1:1)},${f.k})`};
@@ -90,13 +99,13 @@ function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-w
 /* a generated class key (G.role.move.weapon.tier) */
 const isHi=(cls,sz)=>!sz&&typeof cls==='string'&&cls.startsWith('G.');
 function render(){breakWalls();thinIce();revealCheck();fallCheck();
-  const dg=danger&&phase==='player'?threatMap():new Map();
+  const dg=danger&&phase==='player'?threatMap():new Map(),dga=danger&&phase==='player'?abThreatSet():new Set();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
   syncFlames();syncIce();
   boardEl.querySelectorAll('.tile').forEach(t=>{
-    const k=t.dataset.k;t.classList.remove('mv','atk','hl','dg','tg','cur');t.classList.toggle('ice',!!(state.ice&&state.ice[k]));t.classList.toggle('fwall',!!(state.fire&&state.fire[k]));t.classList.toggle('acid',!!(state.acid&&state.acid[k]));t.classList.toggle('frz',!!(state.frz&&state.frz[k]));
-    if(dg.has(k))t.classList.add('dg');
+    const k=t.dataset.k;t.classList.remove('mv','atk','hl','dg','dga','aba','tg','cur');t.classList.toggle('ice',!!(state.ice&&state.ice[k]));t.classList.toggle('fwall',!!(state.fire&&state.fire[k]));t.classList.toggle('acid',!!(state.acid&&state.acid[k]));t.classList.toggle('frz',!!(state.frz&&state.frz[k]));
+    if(dg.has(k))t.classList.add('dg');else if(dga.has(k))t.classList.add('dga');
     if((ui==='move'||(ui==='idle'&&inspect))&&moveSet){if(moveSet.has(k))t.classList.add('mv');else if(fringe.has(k))t.classList.add(healer?'hl':'atk')}
     if((ui==='target'||ui==='confirm')&&tset.has(k))t.classList.add(tmode==='heal'?'hl':'atk','tg');
     {const ac=abTileCls(k);if(ac&&ac.length)t.classList.add(...ac)}
