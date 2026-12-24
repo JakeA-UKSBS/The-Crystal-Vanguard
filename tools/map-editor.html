@@ -121,7 +121,8 @@ function draw(){const cv=$('grid'),g=cv.getContext('2d');if(!cur){cv.width=cv.he
   const st=new Set(cur.start.map(([x,y])=>x+','+y));
   for(let y=0;y<cur.H;y++)for(let x=0;x<cur.W;x++){const c=cur.cells[y][x],T=TER[c.t],X=x*S,Y=y*S;
     if(!T||T.void){g.fillStyle='#08080c';g.fillRect(X,Y,S,S);continue}
-    const tex=img((c.v&&T.variants[c.v-1])||T.art);if(tex)g.drawImage(tex,X,Y,S,S);else{g.fillStyle=swatch(T);g.fillRect(X,Y,S,S)}
+    const gT=T.prop&&!T.art?groundNear(x,y):T,/* a feature with no tile art stands on the ground around it, as in game */
+      tex=img((gT===T&&c.v&&T.variants[c.v-1])||gT.art);if(tex)g.drawImage(tex,X,Y,S,S);else{g.fillStyle=swatch(gT);g.fillRect(X,Y,S,S)}
     const pk=c.x&&/^pick (\d+)$/.exec(c.x),pa=T.prop?img(pk&&T.picks?T.picks[+pk[1]-1]||T.prop:T.prop):null;if(pa)fit(g,pa,X,Y,1);
     if(c.x&&!pk&&DEC[c.x]){const d=DEC[c.x],a=img(d.art);if(a)fit(g,a,X,Y,Math.min(1.6,Math.max(.5,d.scale||1)));else{g.fillStyle='#e8c15a';g.fillRect(X+S/2-3,Y+S/2-3,6,6)}}
     if(cur.h){const hv=cur.h[y][x];if(tool==='height'){g.fillStyle=`rgba(255,${230-hv*30},${120-hv*15},${.12+hv*.07})`;g.fillRect(X,Y,S,S)}
@@ -129,6 +130,8 @@ function draw(){const cv=$('grid'),g=cv.getContext('2d');if(!cur){cv.width=cv.he
     if(st.has(x+','+y)){g.strokeStyle='#5aa0e8';g.lineWidth=3;g.strokeRect(X+2,Y+2,S-4,S-4)}}
   g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;for(let i=0;i<=cur.W;i++){g.beginPath();g.moveTo(i*S+.5,0);g.lineTo(i*S+.5,cur.H*S);g.stroke()}for(let i=0;i<=cur.H;i++){g.beginPath();g.moveTo(0,i*S+.5);g.lineTo(cur.W*S,i*S+.5);g.stroke()}
   $('out').value=entryText(cur);checks()}
+function groundNear(x,y){const n={};for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const c=cur.cells[y+dy]&&cur.cells[y+dy][x+dx],T=c&&TER[c.t];if(T&&!T.prop&&!T.void&&T.art)n[T.name]=(n[T.name]||0)+1}
+  const best=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return best?TER[best]:{k:'ground',art:null}}
 function fit(g,a,X,Y,k){const w=S*k,h=w*a.naturalHeight/a.naturalWidth;g.drawImage(a,X+(S-w)/2,Y+S-h-2,w,h)}
 function swatch(T){let n=0;for(const ch of T.k)n=(n*31+ch.charCodeAt(0))>>>0;return`hsl(${n%360},30%,38%)`}
 
