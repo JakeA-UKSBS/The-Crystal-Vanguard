@@ -533,8 +533,6 @@
     radial-gradient(ellipse 35% 18% at 55% 88%, rgba(130, 90, 40, 0.14), transparent 70%),
     radial-gradient(ellipse at 50% 40%, #f1e2bb 0%, #e3cf9f 55%, #c9ad74 100%);
   background-attachment: local;
-  background: #0d0415 url(../art/nodes/map-bg.png) center top / cover no-repeat local; /* placeholder: Rhi's lava map fills the whole map area, every region; the parchment above is kept for when regions get their own */
-  image-rendering: pixelated;
   border: 2px solid #6e4a26;
   box-shadow:
     inset 0 0 50px rgba(92, 56, 20, 0.55),
@@ -844,7 +842,13 @@
   letter-spacing: 0;
 }
 
+/* region map art behind the run map (Options → General → Map backgrounds); off shows the parchment above.
+   Each region's picture comes in as --map-bg (mapBg in BIOMES); the rest use Rhi's lava placeholder */
+.nmap:not(.map-parch) .nm-scroll {
+  background: #0d0415 var(--map-bg, url(../art/nodes/map-bg.png)) center top / cover no-repeat local;
+  image-rendering: pixelated;
+}
 /* a pale halo so the red trails read on the dark map picture */
-.nmap .nm-trails {
+.nmap:not(.map-parch) .nm-trails {
   filter: drop-shadow(0 0 1.5px rgba(255, 230, 200, 0.85)) drop-shadow(0 0 3px rgba(255, 200, 160, 0.35));
 }
