@@ -332,11 +332,13 @@
 .board.iso .tile {
   position: absolute;
   transform-origin: 0 0;
+  transition: opacity 0.2s;
 }
 .board.iso .blk {
   position: absolute;
   pointer-events: none;
   --c: #4a4038;
+  transition: opacity 0.2s; /* see-through (aimFade) eases in and back out */
 }
 .board.iso .blk svg {
   display: block;
@@ -407,8 +409,27 @@
 }
 /* targeting: whatever stands in front of a unit you can pick (aimFade) */
 .board.iso .vfade {
-  opacity: 0.3 !important;
-  transition: opacity 0.15s;
+  opacity: 0.35 !important;
+}
+/* terrain in front only half fades, so the cliff still reads as a cliff; the hidden tile's outline (.xray) shows through it */
+.board.iso .blk.vfade,
+.board.iso .tile.vfade {
+  opacity: 0.55 !important;
+}
+.board.iso .xray {
+  position: absolute;
+  pointer-events: none;
+  z-index: 100000 !important;
+  background: none !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(170, 215, 255, 0.7),
+    inset 0 0 10px rgba(120, 175, 255, 0.35);
+  animation: xrayIn 0.2s ease-out;
+}
+@keyframes xrayIn {
+  from {
+    opacity: 0;
+  }
 }
 /* a faded unit lets clicks through to the tile behind it */
 .board.iso .unit.vfade,
