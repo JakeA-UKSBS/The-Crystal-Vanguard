@@ -1,0 +1,39 @@
+# Publishes the game to GitHub Pages: main at the site root, and the map-rework branch (while it exists) at /preview/.
+# Needs Settings > Pages > Build and deployment > Source: "GitHub Actions".
+name: Pages
+on:
+  push:
+    branches: [main, map-rework]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: map-rework, if it exists
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" map-rework; then
+            git clone --depth 1 --branch map-rework "https://github.com/${{ github.repository }}" preview-src
+            rm -rf preview-src/.git && mv preview-src site/preview
+          fi
+      - run: rm -rf site/.git site/.github
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
