@@ -711,3 +711,20 @@
 .sg-diff button:hover:not([disabled]) {
   filter: brightness(1.3);
 }
+
+/* the Crossroads on phones: the picks stack in one column under the scene (which stays in view, not covered by the box),
+   and an empty pick is a short slot instead of a card-sized one */
+@media (max-width: 699px) {
+  .ms-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ms-cards.one > * {
+    grid-column: auto;
+  }
+  .ms-cards > .ms-slot {
+    min-height: 46px;
+  }
+  .tav.mus .tv-box {
+    margin-top: 0 !important;
+  }
+}
