@@ -144,7 +144,7 @@ function targetCells(){
 /* each render while targeting: anything drawn in front of a unit you can pick (props, other units, taller blocks) fades to
    see-through, so a target behind a tree, a cliff or an ally is still visible. Cleared as soon as targeting ends. */
 function aimFade(){
-  const cs=targetCells(),fade=new Set(),hidden=new Set();/* hidden: blue tiles something stands in front of; they get an outline drawn on top (xray) */
+  const cs=targetCells(),fade=new Set();
   if(cs){const tg=state.units.filter(u=>u.hp>0&&cellsOf(u.x,u.y,u.sz||1).some(c=>cs.has(key(...c))));
     const over=(a,b)=>a.l<b.l+b.w&&b.l<a.l+a.w&&a.t<b.t+b.h&&b.t<a.t+a.h,vis=u=>{const r=uBox(u),hi=uEls[u.id].firstChild.classList.contains('hi');return hi?{l:r.l-8,t:r.t-15,w:64,h:64}:r}/* big sprites (.hi) draw 64px */,css=e=>({l:parseFloat(e.style.left),t:parseFloat(e.style.top),w:parseFloat(e.style.width)||e.offsetWidth,h:parseFloat(e.style.height)||e.offsetHeight});
     for(const t of tg){const b=uBox(t),body={l:b.l+b.w*.2,t:b.t+b.h*.15,w:b.w*.6,h:b.h*.8},z=unitZ(t),d=t.x+t.y+((t.sz||1)-1)*2,h=hOfU(t.x,t.y,t.sz||1);
@@ -155,14 +155,11 @@ function aimFade(){
   if(ui==='move'&&moveSet){const css=e=>({l:parseFloat(e.style.left),t:parseFloat(e.style.top),w:parseFloat(e.style.width)||e.offsetWidth,h:parseFloat(e.style.height)||e.offsetHeight}),
     over=(a,b)=>a.l<b.l+b.w&&b.l<a.l+a.w&&a.t<b.t+b.h&&b.t<a.t+a.h,at=k=>k.split(',').map(Number),
     tiles=[...moveSet.keys()].map(k=>{const tl=boardEl.querySelector(`.tile[data-k="${k}"]`);if(!tl)return null;const[x,y]=at(k);return{k,el:tl,d:x+y,h:vhOf(x,y),b:css(tl)}}).filter(Boolean),
-    hides=(d,b,taller)=>{let any=false;for(const t of tiles)if(d>t.d&&(taller==null||taller>t.h)&&over(t.b,b)){hidden.add(t);any=true}return any};
+    hides=(d,b,taller)=>tiles.some(t=>d>t.d&&(taller==null||taller>t.h)&&over(t.b,b));
     boardEl.querySelectorAll('img.prop').forEach(im=>{const[x,y]=at(im.dataset.k);if(hides(x+y,css(im)))fade.add(im)});
     for(const u of state.units)if(u.id!==sel&&u.hp>0&&uEls[u.id]&&hides(u.x+u.y+((u.sz||1)-1)*2,uBox(u)))fade.add(uEls[u.id]);
     boardEl.querySelectorAll('.blk').forEach(bk=>{const[x,y]=at(bk.dataset.k);if(hides(x+y,css(bk),vhOf(x,y))){fade.add(bk);const tl=boardEl.querySelector(`.tile[data-k="${bk.dataset.k}"]`);if(tl)fade.add(tl)}})}
-  boardEl.querySelectorAll('.vfade').forEach(e=>{if(!fade.has(e))e.classList.remove('vfade')});fade.forEach(e=>e.classList.add('vfade'));
-  /* x-ray: a copy of each hidden tile's outline, drawn above everything, so it can be seen through what's in front */
-  boardEl.querySelectorAll('.xray').forEach(e=>{if(![...hidden].some(t=>t.k===e.dataset.x))e.remove()});
-  for(const t of hidden){if(boardEl.querySelector(`.xray[data-x="${t.k}"]`))continue;const c=t.el.cloneNode(false);c.className='xray';c.removeAttribute('data-k');c.dataset.x=t.k;c.style.backgroundImage='none';c.style.width=t.el.offsetWidth+'px';c.style.height=t.el.offsetHeight+'px';boardEl.appendChild(c)}}
+  boardEl.querySelectorAll('.vfade').forEach(e=>{if(!fade.has(e))e.classList.remove('vfade')});fade.forEach(e=>e.classList.add('vfade'));}
 /* each render: tall props fade when a unit stands just behind them */
 function propsRender(){
   const occ=new Set(state.units.filter(u=>u.hp>0).flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c))));
