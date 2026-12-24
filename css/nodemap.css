@@ -852,3 +852,13 @@
 .nmap:not(.map-parch) .nm-trails {
   filter: drop-shadow(0 0 1.5px rgba(255, 230, 200, 0.85)) drop-shadow(0 0 3px rgba(255, 200, 160, 0.35));
 }
+/* INJ next to an Injured unit's name on the map's squad list */
+.sq-inj {
+  font-size: 0.7em;
+  letter-spacing: 0.04em;
+  color: #ff6a5a;
+  border: 1px solid rgba(255, 106, 90, 0.6);
+  border-radius: 3px;
+  padding: 0 3px;
+  vertical-align: 1px;
+}

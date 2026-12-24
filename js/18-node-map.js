@@ -338,7 +338,7 @@ function mapScreen(preview) {
       ${(run.meals || []).length ? `<div class="ns-h">Meals</div>${run.meals.map((x) => `<div class="ns-row"><img src="${mealArt(x.id)}" alt=""><span><b>${MEALS[x.id].n}</b>${MEALS[x.id].d} · ${x.n} fight${x.n > 1 ? "s" : ""} left</span></div>`).join("")}` : ""}</aside>
     <div class="nm-info"></div>
     <aside class="nm-side nm-unit" hidden></aside>
-    <section class="nm-party"><div class="ns-h">Units and inventory</div><div class="nm-squad">${run.roster.map((u, ui) => `<div data-u="${ui}" role="button" tabindex="0"><img src="${uSpr(u)}" alt=""><span>${u.name}</span><small>Lv ${u.lv}</small>${squadHp(u)}</div>`).join("")}</div></section>`;
+    <section class="nm-party"><div class="ns-h">Units and inventory</div><div class="nm-squad">${run.roster.map((u, ui) => `<div data-u="${ui}" role="button" tabindex="0"><img src="${uSpr(u)}" alt=""><span>${u.name}${u.injured ? ` <b class="sq-inj" title="${injTip(u)}">INJ</b>` : ""}</span><small>Lv ${u.lv}</small>${squadHp(u)}</div>`).join("")}</div></section>`;
   tip(
     "map",
     "The road ahead",
@@ -651,7 +651,7 @@ const growthOf = (u, k) => ensureGro(u)[k];
 function unitDetail(u) {
   const C = CLS[u.cls],
     sk = [u.skill, ...(u.skills || []).map((x) => x.id)].filter(Boolean);
-  return `<div class="nu-head"><img src="${portrait(u)}" alt=""><div><b>${u.name}</b><span>${C.n} · Lv ${u.lv} · ${u.exp} EXP</span><span>HP ${u.hp}/${u.maxhp} · Move ${u.mov}${u.injured ? ' · <b class="nu-inj" title="Fell once this run: −5 max HP, −1 Move, −1 Str or Mag, −1 Spd. Falling again is final.">Injured</b>' : ''}</span>${horseOf(u) ? `<span>Horse: ${horseOf(u)}</span>` : ""}</div></div>
+  return `<div class="nu-head"><img src="${portrait(u)}" alt=""><div><b>${u.name}</b><span>${C.n} · Lv ${u.lv} · ${u.exp} EXP</span><span>HP ${u.hp}/${u.maxhp} · Move ${u.mov}${u.injured ? ` · <b class="nu-inj" title="${injTip(u)}">Injured (${u.injured})</b>` : ''}</span>${horseOf(u) ? `<span>Horse: ${horseOf(u)}</span>` : ""}</div></div>
   <div class="opt-tabs nu-tabs" role="tablist">${[["st", "Stats"], ["gr", "Growths"]].map(([k, l]) => `<button type="button" role="tab" data-nutab="${k}" class="${k === "st" ? "on" : ""}" aria-selected="${k === "st"}">${l}</button>`).join("")}</div>
   <div class="nu-stats" data-nupane="st">${shown(u)
     .filter((k) => k !== "hp")
