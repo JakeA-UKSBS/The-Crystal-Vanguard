@@ -249,3 +249,28 @@
   width: auto;
   flex: 1;
 }
+
+/* phones: one column, so nothing runs off the right edge (PC keeps the side-by-side layout above) */
+@media (max-width: 699px) {
+  .mbox.spoils {
+    padding: 14px;
+    gap: 12px;
+  }
+  .sp-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .sp-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .sp-squad {
+    width: auto;
+  }
+  .sp-right {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
