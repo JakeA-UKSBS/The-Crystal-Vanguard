@@ -162,15 +162,16 @@ const MAGMA_LOW=MAGMA_MAX+1;/* the turn the crater empties (5); MAGMA_WINDOW tur
 function magmaLevel(t){if(t<MAGMA_LOW)return MAGMA_MAX-(t-1);if(t<MAGMA_LOW+MAGMA_WINDOW)return -1;return Math.min(MAGMA_MAX,t-MAGMA_LOW-MAGMA_WINDOW)}
 /* the map with the magma at level L: the original pool plus every tile joined to it no higher than L (none at all below 0). It never
    reaches the deploy tiles (safe: [[x,y]...]) */
-function magmaMap(orig,h,L,safe){const lava=new Set(),q=[],sf=new Set((safe||[]).map(([x,y])=>key(x,y)));
+/* core: [x, y] tiles that stay magma even when the crater drains (Volcano Edge's middle) */
+function magmaMap(orig,h,L,safe,core){const lava=new Set((core||[]).map(([x,y])=>key(x,y))),q=[],sf=new Set((safe||[]).map(([x,y])=>key(x,y)));
   if(L>=0)orig.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'){lava.add(key(x,y));q.push([x,y])}}));
   while(q.length){const[x,y]=q.pop();for(const[dx,dy]of DIRS){const X=x+dx,Y=y+dy,c=(orig[Y]||'')[X],t=c&&TER[c];if(!t||t.v||t.c>=99&&c!=='l'||lava.has(key(X,Y))||sf.has(key(X,Y))||+h[Y][X]>L)continue;lava.add(key(X,Y));q.push([X,Y])}}
   return orig.map((r,y)=>[...r].map((c,x)=>lava.has(key(x,y))?'l':c==='l'?'b':c).join(''))}
-/* the relic chest: on the pool tile nearest the pool's middle */
-function magmaChest(orig){const ls=[];orig.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l')ls.push([x,y])}));if(!ls.length)return null;
+/* the relic chest: where the map's chestAt says, else on the pool tile nearest the pool's middle */
+function magmaChest(orig,at){if(at)return at;const ls=[];orig.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l')ls.push([x,y])}));if(!ls.length)return null;
   const cx=ls.reduce((a,p)=>a+p[0],0)/ls.length,cy=ls.reduce((a,p)=>a+p[1],0)/ls.length;return ls.reduce((a,p)=>Math.hypot(p[0]-cx,p[1]-cy)<Math.hypot(a[0]-cx,a[1]-cy)?p:a)}
 function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;if(t<2)return;const L=magmaLevel(t),was=magmaLevel(t-1);if(L===was)return;
-  MAP=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe);BATTLE.map=MAP;
+  MAP=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe,BATTLE.lavaCore);BATTLE.map=MAP;
   const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
   for(const u of state.units)if(u.hp>0&&!u.wall&&ter(u.x,u.y).k==='lava'&&!CLS[u.cls].lava){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(4,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
   const c=BATTLE.chest,got=c&&chestOpened(...c);
@@ -276,9 +277,9 @@ function genBattle(n,kind){
   while(list.length<count){const c=roll();list.push(c);if(c==='Wolf'&&list.length<count&&rand()<.6)list.push('Wolf')}
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
-    if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
-      m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX,m.start),d,chest:ch}}/* starts at its highest, with the relic chest under it */
-  const def={mapId:mk,siege:!!m.siege,magmaSafe:m.rising?m.start:undefined,guards:m.guard?m.map.join('').split(m.guard).length-1:0,hide:m.hide,relicChests:!!m.relicChests,biome:B.id,rising:!!m.rising,avalanche:m.avalanche?+m.avalanche:0,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+    if(m.rising){const ch=magmaChest(m.map,m.chestAt),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
+      m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX,m.start,m.lavaCore),d,chest:ch}}/* starts at its highest, with the relic chest under it */
+  const def={mapId:mk,siege:!!m.siege,magmaSafe:m.rising?m.start:undefined,guards:m.guard?m.map.join('').split(m.guard).length-1:0,hide:m.hide,relicChests:!!m.relicChests,biome:B.id,lavaCore:m.lavaCore,rising:!!m.rising,avalanche:m.avalanche?+m.avalanche:0,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
