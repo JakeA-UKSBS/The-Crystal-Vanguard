@@ -39,15 +39,20 @@ const fmtTime=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Ma
 setInterval(()=>{const el=$('#runTime');if(!run||!titleEl.hidden){if(el)el.textContent='';return}if(!document.hidden)run.time=(run.time||0)+1;if(el)el.textContent=fmtTime(run.time)},1000);
 /* HP carries between fights: no healing after a win (only the Waybread relic's 3 HP); camps heal fully, taverns do not */
 const afterHeal=()=>R('waybread')?3:0;
-/* the Injured penalty (for the rest of the run): −5 max HP, −1 Move, −1 Str or Mag (whichever it attacks with), −1 Spd */
-const INJURY={hp:5,mov:1,pow:1,spd:1};
-function injure(u){u.injured=1;u.maxhp=Math.max(1,u.maxhp-INJURY.hp);u.mov=Math.max(1,u.mov-INJURY.mov);const k=usesMag(u)?'mag':'str';u[k]=Math.max(0,u[k]-INJURY.pow);u.spd=Math.max(0,u.spd-INJURY.spd)}
+/* the Injured penalty, for the next INJURY_FIGHTS battles: −5 max HP, −1 Move, −1 Str or Mag (whichever it attacks with), −1 Spd.
+   u.injured is how many battles it has left (0 or missing: not injured) */
+const INJURY={hp:5,mov:1,pow:1,spd:1},INJURY_FIGHTS=3;
+const injTip=u=>`Fell in battle: −5 max HP, −1 Move, −1 Str or Mag, −1 Spd for ${u.injured} more battle${u.injured===1?'':'s'}. Falling while Injured is final.`;
+/* the injury wears off: the stats come back */
+function heal(u){u.injured=0;u.maxhp+=INJURY.hp;u.mov+=INJURY.mov;const k=usesMag(u)?'mag':'str';u[k]+=INJURY.pow;u.spd+=INJURY.spd}
+function injure(u){u.injured=INJURY_FIGHTS;u.maxhp=Math.max(1,u.maxhp-INJURY.hp);u.mov=Math.max(1,u.mov-INJURY.mov);const k=usesMag(u)?'mag':'str';u[k]=Math.max(0,u[k]-INJURY.pow);u.spd=Math.max(0,u.spd-INJURY.spd)}
 async function winScreen(){
   await sleep(600);
   const survivors=state.units.filter(u=>u.team==='p'&&!u.summon),fallen=chStart.units.filter(s=>s.team==='p'&&!survivors.some(u=>u.id===s.id));
-  run.roster=survivors.map(u=>{const r=clone(u);r.hp=Math.min(r.maxhp,r.hp+afterHeal());r.acted=false;r.stone=0;return r});
-  /* injuries: below Ascension 5, a unit that falls for the first time gets back up at 1 HP after a win, but Injured for the rest of the run
-     (INJURY: −5 max HP, −1 Move, −1 Str or Mag, −1 Spd). Fall again while Injured and it's gone for good. At Ascension 5 every fall is final. */
+  run.roster=survivors.map(u=>{const r=clone(u);r.hp=Math.min(r.maxhp,r.hp+afterHeal());r.acted=false;r.stone=0;if(r.injured&&--r.injured<=0)heal(r);/* one battle less of the injury */return r});
+  /* injuries: below Ascension 5, a unit that falls gets back up at 1 HP after a win, Injured for the next 3 battles
+     (INJURY: −5 max HP, −1 Move, −1 Str or Mag, −1 Spd). Fall while still Injured and it's gone for good; once it has worn off, a fall
+     just injures it again. At Ascension 5 every fall is final. */
   const perma=A(5),dead=fallen.filter(s=>!s.summon&&(perma||s.injured)),hurt=fallen.filter(s=>!s.summon&&!perma&&!s.injured);
   run.roster.push(...hurt.map(s=>{const r=clone(s);injure(r);r.hp=1;r.acted=false;r.stone=0;r.psn=0;r.st={};return r}));
   const bossWin=run.kind==='boss',final=bossWin&&(run.act||1)>=ACTS,rw=battleRewards();
@@ -55,7 +60,7 @@ async function winScreen(){
   const gg=(GOLDWIN[run.kind]||GOLDWIN.battle)+(R('plenty')?15:0)+(rw.gold||0)+(state.bonus&&state.bonus.done?BONUS_GOLD:0);/* the bonus objective */run.gold=gold()+gg;afterFightMeals();
   /* beating the Crystal Heart ends the run: straight to Victory, no floor summary, loot or skills */
   /* beating the Crystal Heart ends the run: straight to Victory, no spoils */
-  if(!final){const note={};for(const u of fallen)note[u.id]=dead.includes(u)?'Fallen for good':'Back up at 1 HP, Injured';
+  if(!final){const note={};for(const u of fallen)note[u.id]=dead.includes(u)?'Fallen for good':`Back up at 1 HP, Injured for ${INJURY_FIGHTS} battles`;
     await spoilsScreen({eyebrow:`Act ${run.act||1} · Floor ${run.n} of ${actLen()} won · Turn ${state.turn}${run.kind==='elite'?' · Elite':bossWin?' · Boss':''}`,title:BATTLE.title,
       text:bossWin?`${TheN(actBiome())} is cleared. The road leads on to ${theN(run.act>=2?BIOMES.heart:BIOMES[run.biomes[run.act]])}.`:'',gold:gg,items:rw,note,
       relics:run.kind==='elite'?{n:2,rs:['c','u'],title:'Relic'}:bossWin?{n:3,rs:['u','r'],title:'The boss’s hoard'}:null,forge:run.kind==='elite',skill:!!run.pendSkill,btn:'Press on'});
