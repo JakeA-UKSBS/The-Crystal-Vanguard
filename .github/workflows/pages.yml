@@ -11,7 +11,7 @@ permissions:
   id-token: write
   actions: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   # a push to map-rework can't deploy itself (Pages only takes deploys from main), so it starts this workflow on main,
