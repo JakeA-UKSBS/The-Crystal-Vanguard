@@ -54,7 +54,8 @@ async function tradeWith(u){
 /* ---- skill rewards: a unit learns a skill from its role's list (ROLES[role].skills in 14-classes.js) ---- */
 const roleOfU=u=>{const c=u.cast&&castDef(u.cast);return(c?c.cls:u.cls).split('.')[1]};
 /* SKILL_POOL: a character with their own list instead of their role's (Raptor: a duelist, no tank skills) */
-const SKILL_POOL={raptor:['swiftStriker','ambush','flurry','focus','wolfsbane','scalebane','earlyEdge']};
+const SKILL_POOL={raptor:['swiftStriker','ambush','flurry','focus','wolfsbane','scalebane','earlyEdge'],
+  kili:['swiftstrike','focus','keenEye','flurry','earlyEdge']/* the Skirmisher's list without Hit and Run: Kili shoots from range, not melee */};
 const roleSkills=u=>((u.cast&&SKILL_POOL[u.cast])||(ROLES[roleOfU(u)]||{}).skills||[]).filter(k=>SKILLS[k]&&!has(u,k));
 async function learnSkill(title){
   for(;;){
