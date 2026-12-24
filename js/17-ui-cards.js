@@ -44,8 +44,8 @@ function battleRewards(){
   const elite=run.kind==='elite',rt=regionTags(elite);
   /* slayer weapon: 15% after a battle, 35% after an elite */
   if(rand()<(elite?.35:.15)){const ws=rt.filter(t=>SLAYER_WPN[t]);if(ws.length)add(SLAYER_WPN[pick(ws)])}
-  /* skills are rare: 10% after a battle, 40% after an elite */
-  if(rand()<(elite?.4:.1))run.pendSkill=1;/* a unit learns a skill from its role's list (learnSkill) */
+  /* a skill to learn: 30% after a battle, always after an elite or a boss */
+  if(elite||run.kind==='boss'||rand()<.3)run.pendSkill=1;/* a unit learns a skill from its role's list (learnSkill) */
   if(rand()<.5)add('salve');
   return out;
 }
