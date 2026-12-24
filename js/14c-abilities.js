@@ -61,7 +61,7 @@ Object.assign(SKILLS,{
   ambush:{n:'Ambush from the Reeds',d:'In shallow water, mud or mangroves: +20 Avoid, and +3 damage when attacking from there.'},
   beginnersLuck:{n:'Beginner’s Luck',kit:1,d:'+10 Crit and +10 Avoid while at full HP.'},
   audience:{n:'Audience',kit:1,d:'Allies within 2 tiles of him get +10 Hit.'},
-  coldSnap:{n:'Cold Snap',kit:1,d:'His ice sigil attacks also Slow the target.'},
+  coldSnap:{n:'Cold Snap',kit:1,d:'Her ice sigil attacks also Slow the target.'},
   charger:{n:'Charger',kit:1,d:'+2 damage when he attacks after moving 3 or more tiles.'},
   outrider:{n:'Outrider',kit:1,d:'+1 Move, and ignores zone of control.'},
   iaido:{n:'Iaido',kit:1,d:'+10 Crit on the first strike of a fight he starts.'},
