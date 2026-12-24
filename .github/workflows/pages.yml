@@ -1,30 +1,19 @@
-# Publishes the game to GitHub Pages: main at the site root, and the map-rework branch (while it exists) at /preview/.
+# Publishes the game (main) to GitHub Pages.
 # Needs Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Pages
 on:
   push:
-    branches: [main, map-rework]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
-  actions: write
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # a push to map-rework can't deploy itself (Pages only takes deploys from main), so it starts this workflow on main,
-  # which rebuilds the site with the new /preview/
-  kick:
-    if: github.ref == 'refs/heads/map-rework'
-    runs-on: ubuntu-latest
-    steps:
-      - run: gh workflow run pages.yml --ref main --repo "${{ github.repository }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
   deploy:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -35,12 +24,6 @@ jobs:
         with:
           ref: main
           path: site
-      - name: map-rework, if it exists
-        run: |
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" map-rework; then
-            git clone --depth 1 --branch map-rework "https://github.com/${{ github.repository }}" preview-src
-            rm -rf preview-src/.git && mv preview-src site/preview
-          fi
       - run: rm -rf site/.git site/.github
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
