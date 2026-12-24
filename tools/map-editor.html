@@ -2,282 +2,201 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Shardbreaker map editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map editor · The Crystal Vanguard</title>
 <style>
-  :root{--bg:#1c1a20;--panel:#26232c;--line:#3a3642;--text:#e8e2d6;--dim:#a49e94;--gold:#f0d278;--bad:#ff5a5a;--blue:#5aaaff}
+  :root{--bg:#15110d;--panel:#211a14;--line:#4a3a28;--ink:#eadcc0;--dim:#a8977a;--gold:#e8c15a;--blue:#5aa0e8}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif;display:flex;min-height:100vh}
-  aside{width:280px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:100vh;position:sticky;top:0}
-  main{flex:1;padding:16px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-  h1{font-size:16px;margin:0;color:var(--gold)}
-  h2{font-size:12px;margin:0 0 6px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
-  select,button,textarea{font:inherit;color:var(--text);background:#1a181e;border:1px solid var(--line);border-radius:6px}
-  select{width:100%;padding:6px}
-  button{padding:6px 10px;cursor:pointer}
-  button:hover{border-color:var(--gold)}
-  button.on{background:#4a3e1e;border-color:var(--gold)}
-  .row{display:flex;flex-wrap:wrap;gap:6px}
-  .hb{width:34px}
-  .sw{display:flex;align-items:center;gap:6px;padding:4px 6px;font-size:12px}
-  .sw i{width:16px;height:16px;border-radius:3px;display:inline-block;border:1px solid #0006}
-  textarea{width:100%;height:150px;padding:6px;font:11px/1.35 ui-monospace,monospace;resize:vertical}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-  .card h2{margin-bottom:8px}
-  canvas{display:block;image-rendering:auto}
-  iframe{display:block;width:760px;height:560px;border:0;border-radius:8px;background:#0e0c12}
-  #grid{cursor:crosshair}
-  .msg{font-size:12px;color:var(--dim)}
-  .msg b{color:var(--bad)}
-  .ok{color:#7fd36a}
-  kbd{background:#1a181e;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:270px minmax(0,1fr) 330px;height:100vh;overflow:hidden}
+  aside,main{overflow:auto;padding:10px}
+  aside{background:var(--panel);border-right:1px solid var(--line)}
+  aside.right{border-right:0;border-left:1px solid var(--line)}
+  h1{font-size:16px;margin:0 0 8px;color:var(--gold)}
+  h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+  select,input,button,textarea{font:inherit;color:var(--ink);background:#2c231b;border:1px solid var(--line);border-radius:5px;padding:4px 7px}
+  button{cursor:pointer}button.on{background:var(--gold);color:#1a130c;border-color:var(--gold)}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+  .tools button{flex:1 1 30%}
+  .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px}
+  .pal button{padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;line-height:1.1;min-height:54px;word-break:break-word}
+  .pal img,.pal .sw{width:32px;height:32px;image-rendering:pixelated;object-fit:contain;border-radius:3px}
+  .hint{color:var(--dim);font-size:12px}
+  #wrap{position:relative;display:inline-block}
+  canvas{image-rendering:pixelated;display:block;cursor:crosshair;border:1px solid var(--line)}
+  #live{width:100%;height:320px;border:1px solid var(--line);border-radius:6px;background:#000}
+  textarea{width:100%;height:220px;font:11px/1.35 ui-monospace,monospace;white-space:pre}
+  #status{min-height:1.4em;color:var(--gold);font-size:12px}
+  #cellinfo{font-size:12px;color:var(--dim);min-height:2.6em}
+  .search{width:100%;margin-bottom:6px}
 </style>
 </head>
 <body>
 <aside>
-  <h1>Shardbreaker map editor</h1>
-  <div><h2>Map</h2>
-    <select id="region"></select>
-    <select id="map" style="margin-top:6px"></select>
-    <p class="msg" id="src"></p>
+  <h1>Map editor</h1>
+  <div id="src" class="hint">Loading…</div>
+  <h2>Map</h2>
+  <div class="row"><select id="region" style="flex:1"></select></div>
+  <div class="row"><select id="map" style="flex:1"></select></div>
+  <div class="row"><button id="newmap">New map…</button><button id="reset">Discard edits</button></div>
+  <div class="row"><label>Name <input id="mname" style="width:150px"></label></div>
+  <div class="row"><label>Size <input id="mw" type="number" min="5" max="40" style="width:56px"> × <input id="mh" type="number" min="5" max="40" style="width:56px"></label><button id="resize">Resize</button></div>
+  <h2>Tool</h2>
+  <div class="row tools">
+    <button data-tool="terrain" class="on">Terrain</button><button data-tool="decor">Decoration</button><button data-tool="height">Height</button>
+    <button data-tool="variant">Art variant</button><button data-tool="pick">Feature art</button><button data-tool="start">Deploy tiles</button>
   </div>
-  <div><h2>Map size</h2>
-    <div class="row"><input id="mw" type="number" min="6" max="30" style="width:56px"> × <input id="mh" type="number" min="6" max="30" style="width:56px"> <button id="resize">Resize</button></div>
-    <p class="msg">Grows or shrinks the map evenly on all sides (new tiles are the map's usual ground at height 0). Deploy tiles, the boss and the villager move with it.</p>
-  </div>
-  <div><h2>Tool</h2>
-    <div class="row">
-      <button data-tool="height" class="on">Height</button>
-      <button data-tool="terrain">Terrain</button>
-      <button data-tool="variant">Tile art</button>
-      <button data-tool="items">Items</button>
-      <button data-tool="deploy">Deploy</button>
-    </div>
-  </div>
-  <div id="heightTools"><h2>Height brush</h2>
-    <div class="row" id="hbtns"></div>
-    <p class="msg">Click or drag to paint that height. <kbd>Shift</kbd>+click raises by 1, right-click lowers by 1. Keys <kbd>0</kbd>–<kbd>6</kbd> pick the brush.</p>
-  </div>
-  <div id="terrainTools" hidden><h2>Terrain brush</h2><div id="tpal"></div></div>
-  <div id="variantTools" hidden><h2>Tile art</h2><div id="vpal"></div><p class="msg">Pick which version of a ground tile goes where. Paints only tiles of that terrain; painting terrain puts the main tile back.</p></div>
-  <div id="itemTools" hidden><h2>Items</h2><div id="ipal"></div><p class="msg">Click or drag to place the picked item; None (or right-click) clears a tile. Decorations go on any open tile and have no effect on play. A feature (boulder, tree, cactus...) takes the art you pick for it; <i>By tile</i> lets the game choose.</p></div>
-  <div id="deployTools" hidden><h2>Deploy tiles</h2><div class="row" id="dbtns"></div><p class="msg">Pick a unit number, then click the tile where that unit starts (unit 1 is the first in your party). Clicking a tile that already has a number swaps the two. Right-click removes one. Keys <kbd>1</kbd>–<kbd>6</kbd> pick the number.</p></div>
-  <div><h2>Checks</h2><p class="msg" id="checks"></p></div>
-  <div class="row">
-    <button id="undo">Undo</button>
-    <button id="reset">Reset to game</button>
-    <button id="png">Download PNG</button>
-  </div>
-  <div><h2>Copy into js/16-maps-battles.js</h2>
-    <textarea id="out" readonly></textarea>
-    <button id="copy" style="margin-top:6px">Copy</button>
-    <p class="msg">The first line replaces the map's <code>MAPS.&lt;id&gt;.h=</code> line. The second is its tile art: it replaces the map's <code>MAPS.&lt;id&gt;.v=</code> line (add it under the <code>.h=</code> line if there isn't one). The third line is the map's items (<code>MAPS.&lt;id&gt;.d=</code>, same rules as <code>.v=</code>; there is none if nothing is placed). The next line is only needed if you changed terrain or deploy tiles: it replaces the map's entry in <code>MAPS</code> (on a Defence map: its row in <code>TOWNS</code>, and a fourth line replaces its entry in <code>TOWN_AT</code>, its deploy tiles and villager). Edits are kept in this browser until you reset.</p>
-  </div>
+  <div id="toolopts"></div>
+  <p class="hint">Click or drag to paint. Alt-click picks up what's under the cursor. Ctrl+Z undoes. Edits are kept in this browser until you discard them.</p>
+  <div id="cellinfo"></div>
+  <h2>Check</h2>
+  <div id="checks" class="hint"></div>
 </aside>
 <main>
-  <div class="card"><h2>Top down</h2><canvas id="grid"></canvas></div>
-  <div class="card"><h2>In game (live)</h2><iframe id="live" src="../index.html?preview" title="In game preview"></iframe><p class="msg">The real game drawing this map: tiles, trees, rocks and heights as they'll look in a battle. Deploy tiles are blue. Drag to pan, scroll to zoom.</p></div>
-  <canvas id="iso" style="display:none"></canvas>
+  <div id="status"></div>
+  <div id="wrap"><canvas id="grid"></canvas></div>
+  <h2>Live view</h2>
+  <iframe id="live" src="../index.html?preview" title="Live view"></iframe>
 </main>
+<aside class="right">
+  <h2 id="palh">Terrain</h2>
+  <input id="search" class="search" placeholder="Search…">
+  <div id="pal" class="pal"></div>
+  <h2>Copy into js/16a-map-data.js</h2>
+  <p class="hint">Replace this map's entry in MAP_DATA with the text below (or add it, for a new map, and list the map in its region in BIOMES).</p>
+  <textarea id="out" readonly></textarea>
+  <div class="row"><button id="copy">Copy</button></div>
+</aside>
+<script src="../js/16a-map-data.js"></script>
 <script>
-/* Reads the maps straight from the game's own files (works when served, e.g. GitHub Pages or a local server).
-   Opened as a plain file it can't read them, so it says so. */
-const FILES=['../js/01-data.js','../js/15-regions-monsters.js','../js/16-maps-battles.js','../art/manifest.js','../js/08-render.js','../js/16b-terrain3d.js'];
-const SOLID_K=['wall','cliff','boulder','sandstone','lava','water','cavewall'];
-const KCOL={void:'#0b0b10','bgem-g':'#2f7a5a','bgem-r':'#8a2f3a','bgem-b':'#2f4f8a','bgem-v':'#5f3a8a','bgem-o':'#b8662a','bgem-y':'#c8a832',agate:'#5a8aa8',ruby:'#a83a3a',hill:'#7a7268',mangrove:'#3d5a3a',lever:'#6e6860',leverdown:'#6e6860',amcrystal:'#6a4a8a',wardcrystal:'#8a3a3a',barricade:'#7a5a3a',cactus:'#5a9a3a',plain:'#7a8060',forest:'#3a5234',curse:'#6e3c82',boulder:'#6e6860',water:'#1e283c',bridge:'#8c643c',fort:'#aa966e',throne:'#c8aa3c',
-  sand:'#c8a868',quicksand:'#8a6a3a',sandstone:'#9a6a40',snow:'#d8e0e8',agate:'#5a8ac8',ice:'#8ac8e8',
-  cave:'#5a5068',emerald:'#3aa868',ruby:'#c83a4a',sapphire:'#3a5ac8',cavewall:'#2a2236',chest:'#c89a3a',
-  grave:'#4a4656',tent:'#b89a6a',tomb:'#8a8494',floor:'#8a8478',light:'#fff2b0',carpet:'#8a2a3a',wall:'#8a8478',crackwall:'#6a6058',vase:'#b0683a',ruin:'#d8b060',flagstone:'#8a6a4a',stonebridge:'#9a9490',greattree:'#2a3a1c',log:'#7a4a2a',path:'#8a6a44',
-  shallow:'#3a6a6a',mangrove:'#3a5a2a',mud:'#4a3a2a',basalt:'#4a3a3a',lava:'#e8582a',hill:'#7a6a5a',cliff:'#3a2a2a'};
-let tart=0,dslot=1,TER={},MAPS={},HSET={},VSET={},DSET={},PROPS={},KIND_ROCKS={},REGION_ROCKS={},DECOR_ITEMS=[],ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz',ibrush={k:'decor',i:1},TILE_VARS={},have=new Set(),vk=null,vi=0,REG=[],cur=null,tool='height',brush=1,tbrush=null,undo=[],drag=false;
+/* The map editor for MAP_DATA (js/16a-map-data.js). It reads that file, and asks the game (index.html?preview, the
+   live view) for the palette: every terrain, art variant, feature art and decoration, by the names maps use. */
 const $=id=>document.getElementById(id);
-const S=40;/* tile size on the top-down grid */
-const TEX={};/* tile name -> loaded image (art/tiles/<name>.png): each terrain key's main tile and its variants, drawn as each square's texture */
-let TOWN_START=[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]];
+const S=36;/* tile size on the grid */
+let PAL=null,TER={},DEC={},cur=null,tool='terrain',brush={terrain:'Ashgrass',decor:null,height:1,variant:1,pick:1},undo=[],painting=false,liveReady=false;
+const IMG={};function img(src){if(!src)return null;if(!IMG[src]){const im=new Image();im.onload=()=>draw();im.src='../'+src;IMG[src]=im}return IMG[src].complete&&IMG[src].naturalWidth?IMG[src]:null}
 
-async function load(){
-  let txt;
-  try{txt=await Promise.all(FILES.map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()})))}
-  catch(e){$('src').innerHTML='<b>Couldn’t read the game files.</b> Open this page from the game’s site (…/tools/map-editor.html) or a local server, not as a file.';return}
-  const all=txt.join('\n'),mf=txt[2];
-  /* tile textures: the game's art/tiles/<terrain key>.png, where one exists */
-  have=new Set([...txt[3].matchAll(/"tiles\/([\w-]+)"/g)].map(m=>m[1]));
-  const ts=mf.match(/const TOWN_START=(\[\[.*?\]\]);/);if(ts)TOWN_START=JSON.parse(ts[1]);
-  for(const m of all.matchAll(/'(.)':\{n:'([^']*)',k:'([^']*)',c:(\d+)/g))if(!TER[m[1]])TER[m[1]]={n:m[2],k:m[3],c:+m[4]};
-  for(const m of mf.matchAll(/(\w+):\{n:(['"])(.*?)\2,map:(\[[^\]]*\]),start:(\[\[.*?\]\])(?:,boss:(\[\d+,\d+\]))?\}/g))MAPS[m[1]]={n:m[3],map:JSON.parse(m[4]),start:JSON.parse(m[5]),boss:m[6]&&JSON.parse(m[6])};
-  /* Defence maps live in TOWNS as town_<region> */
-  const tb=(mf.match(/const TOWNS=\{([\s\S]*?)\n\};/)||[])[1]||'';
-  for(const m of tb.matchAll(/\n  (\w+):(\[[^\]]*\])/g))MAPS['town_'+m[1]]={n:'Defence',map:JSON.parse(m[2]),start:TOWN_START,town:m[1]};
-  /* Defence maps with their own deploy tiles and a villager (TOWN_AT) */
-  const ta=(mf.match(/const TOWN_AT=\{([\s\S]*?)\n\};/)||[])[1]||'';
-  for(const m of ta.matchAll(/(\w+):\{start:(\[\[.*?\]\])(?:,villager:(\[\d+,\d+\]))?\}/g))if(MAPS['town_'+m[1]])Object.assign(MAPS['town_'+m[1]],{start:JSON.parse(m[2]),villager:m[3]&&JSON.parse(m[3])});
-  for(const m of mf.matchAll(/MAPS\.(\w+)\.h=(\[[^\]]*\]);/g))HSET[m[1]]=JSON.parse(m[2]);
-  for(const m of mf.matchAll(/MAPS\.(\w+)\.v=(\[[^\]]*\]);/g))VSET[m[1]]=JSON.parse(m[2]);
-  for(const m of mf.matchAll(/MAPS\.(\w+)\.d=(\[[^\]]*\]);/g))DSET[m[1]]=JSON.parse(m[2]);
-  /* items (js/16b-terrain3d.js): which tile kinds are features, each feature's art choices, and the decorations */
-  const tr=txt[5],grab=re=>{const m=tr.match(re);return m?new Function('return '+m[1])():null};
-  PROPS=grab(/const PROPS=(\{[\s\S]*?\});/)||{};KIND_ROCKS=grab(/const KIND_ROCKS=(\{[\s\S]*?\});/)||{};REGION_ROCKS=grab(/const REGION_ROCKS=(\{.*?\});/)||{};
-  DECOR_ITEMS=grab(/const DECOR_ITEMS=(\[[\s\S]*?\]\]);/)||[];/* spans several lines */ITEM_CODES=(tr.match(/const ITEM_CODES='([^']+)'/)||[])[1]||ITEM_CODES;
-  /* the game's ground variants (js/08-render.js TILE_VARS), only those with a PNG */
-  const tv=txt[4].match(/const TILE_VARS=(\{.*?\});/);if(tv)TILE_VARS=new Function('return '+tv[1])();
-  for(const m of all.matchAll(/\n  (\w+):\{n:'([^']+)'(?:(?!\n  \w+:\{n:)[\s\S])*?maps:(\[[^\]]*\]),bossMap:'(\w+)'/g)){
-    const tm=all.match(new RegExp('(?:BIOMES\\.'+m[1]+',\\{|\\n  '+m[1]+':\\{)[^}]*?townMaps:(\\[[^\\]]*\\])'));/* extra Defence maps */
-    const ids=[...JSON.parse(m[3].replace(/'/g,'"')),m[4],'town_'+m[1],...(tm?JSON.parse(tm[1].replace(/'/g,'"')):[])].filter((v,i,a)=>MAPS[v]&&a.indexOf(v)===i);if(ids.length)REG.push({id:m[1],n:m[2],ids,boss:m[4]})}
-  for(const k of new Set(Object.values(TER).map(t=>t.k)))for(const n of[k,...(TILE_VARS[k]||[])]){const f=n==='crackwall'?'wall-cracked':n==='stonebridge'?'wall':n;/* the Cracked Wall's art */if(have.has(f)){const im=new Image();im.onload=()=>{TEX[n]=im;if(cur)draw()};im.src='../art/tiles/'+f+'.png'}}
-  $('src').textContent=`${Object.keys(MAPS).length} maps read from the game files.`;
-  $('region').innerHTML=REG.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('');
-  $('region').onchange=fillMaps;fillMaps();
-}
-function fillMaps(){const r=REG[$('region').value];$('map').innerHTML=r.ids.map(id=>`<option value="${id}">${MAPS[id].n}${id===r.boss?' (boss)':''}</option>`).join('');$('map').onchange=pickMap;pickMap()}
-function gameVersion(id){const m=MAPS[id];return{id,n:m.n,map:m.map.slice(),start:m.start.map(s=>s.slice()),boss:m.boss,villager:m.villager&&m.villager.slice(),h:(HSET[id]||m.map.map(r=>'0'.repeat(r.length))).slice(),v:(VSET[id]||autoV(m.map)).slice(),d:(DSET[id]||blank(m.map)).slice()}}
-const blank=map=>map.map(r=>'0'.repeat(r.length));
-/* tile art layer: 0 the main tile, n the nth variant in TILE_VARS. Maps without one get the game's hashed mix (js/08-render.js tileVariant) */
-function autoV(map){return map.map((r,y)=>[...r].map((c,x)=>{const k=(TER[c]||{}).k,all=TILE_VARS[k]||[],vs=all.filter(v=>have.has(v));if(!vs.length)return'0';
-  const h=(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0,i=h%(vs.length*2);return i<vs.length?String(all.indexOf(vs[i])+1):'0'}).join(''))}
-function pickMap(){const id=$('map').value;let d=null;try{d=JSON.parse(localStorage.getItem('sbmap:'+id))}catch(e){}
-  if(d&&!d.boss)d.boss=MAPS[id].boss;if(d&&!d.v)d.v=VSET[id]||autoV(d.map);if(d&&!d.d)d.d=DSET[id]||blank(d.map);cur=d||gameVersion(id);
-  /* a saved draft can hold terrain the game no longer has (it draws pink with a cross, and the live view goes black): put back the
-     game's own tile there, or the map's usual ground */
-  if(d){const g=gameVersion(id),bad=new Set();cur.map=cur.map.map((r,y)=>[...r].map((c,x)=>{if(TER[c])return c;bad.add(c);const gc=(g.map[y]||'')[x];return TER[gc]?gc:'.'}).join(''));
-    if(bad.size){save();setTimeout(()=>alert(`This map's saved edits used terrain the game doesn't have (${[...bad].join(' ')}); those tiles are back to the game's own.`),50)}}
-  undo=[];buildPalette();dbtns();draw()}
-function save(){try{localStorage.setItem('sbmap:'+cur.id,JSON.stringify(cur))}catch(e){}}
+/* ---- the map model: one record per tile {t: terrain name, v: variant, x: decoration / "pick n" or null} plus heights ---- */
+function parseCell(s){const[a,x]=s.split(' + '),[t,v]=a.split(' #');return{t,v:+v||0,x:x||null}}
+function fromData(id,m){const H=m.tiles.length,W=m.tiles[0].length,P={};for(const[c,s]of Object.entries(m.key))P[c]=parseCell(s);
+  const{n,start,key,tiles,h,...extra}=m;
+  return{id,n,start:(start||[]).map(s=>s.slice()),extra:JSON.parse(JSON.stringify(extra)),W,H,
+    cells:tiles.map(r=>[...r].map(c=>({...(P[c]||{t:'Void',v:0,x:null})}))),h:h?h.map(r=>[...r].map(Number)):null}}
+const tokOf=c=>c.t+(c.v?' #'+c.v:'')+(c.x?' + '+c.x:'');
+/* the same writer as the converter: plain terrain keeps its old letter where it can, the rest get free characters */
+const POOL=[...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&*+-:;<=>?@^_~.,/|()[]{}'];
+function toData(m){const key={},chOf={},used=new Set();
+  const take=t=>{if(chOf[t])return chOf[t];let ch=null;const p=parseCell(t);
+    if(!p.v&&!p.x){const c=TER[p.t]&&TER[p.t].code;if(c&&!used.has(c)&&c!=='"'&&c!=='\\')ch=c}
+    if(!ch)ch=POOL.find(q=>!used.has(q));used.add(ch);chOf[t]=ch;key[ch]=t;return ch};
+  const all=m.cells.flat().map(tokOf);for(const t of all){const p=parseCell(t);if(!p.v&&!p.x)take(t)}
+  const tiles=m.cells.map(r=>r.map(c=>take(tokOf(c))).join(''));
+  const o={n:m.n,start:m.start,...m.extra,key,tiles};if(m.h)o.h=m.h.map(r=>r.join(''));return o}
+function entryText(m){const d=toData(m),q=JSON.stringify,{n,start,key,tiles,h,...extra}=d;
+  let s=`  /* ${n}, ${m.W}×${m.H} */\n  ${m.id}:{n:${q(n)},start:${q(start)}${Object.entries(extra).map(([k,v])=>`,${k}:${q(v)}`).join('')},\n`;
+  s+=`    key:{${Object.entries(key).map(([c,t])=>`${q(c)}:${q(t)}`).join(', ')}},\n    tiles:[\n${tiles.map(r=>'      '+q(r)).join(',\n')}]`;
+  if(h)s+=`,\n    h:[\n${h.map(r=>'      '+q(r)).join(',\n')}]`;return s+'},'}
+
+/* ---- loading ---- */
+addEventListener('message',e=>{const d=e.data;if(!d)return;
+  if(d.previewReady){liveReady=true;$('live').contentWindow.postMessage({palette:1},'*');sendLive()}
+  if(d.palette&&!PAL)setup(d.palette)});
+function setup(p){PAL=p;for(const t of p.terrain)TER[t.name]=t;for(const d of p.decor)DEC[d.id]=d;
+  $('src').textContent=`${Object.keys(MAP_DATA).length} maps, ${p.terrain.length} terrains, ${p.decor.length} decorations.`;
+  $('region').innerHTML=p.regions.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('')+'<option value="new">New maps</option>';
+  $('region').onchange=fillMaps;fillMaps()}
+function newIds(){return Object.keys(localStorage).filter(k=>k.startsWith('cvmap:')&&!MAP_DATA[k.slice(6)]).map(k=>k.slice(6))}
+function fillMaps(){const v=$('region').value,ids=v==='new'?newIds():PAL.regions[+v].maps,boss=v==='new'?null:PAL.regions[+v].boss;
+  $('map').innerHTML=ids.map(id=>{const m=draft(id)||MAP_DATA[id];return`<option value="${id}">${m?m.n:id}${id===boss?' (boss)':id.startsWith('town_')||/Def\d/.test(id)?' (Defence)':''}${draft(id)?' ✎':''}</option>`}).join('');
+  $('map').onchange=pickMap;if(ids.length)pickMap();else{cur=null;draw()}}
+function draft(id){try{return JSON.parse(localStorage.getItem('cvmap:'+id))}catch(e){return null}}
+function pickMap(){const id=$('map').value,d=draft(id)||MAP_DATA[id];if(!d)return;cur=fromData(id,d);undo=[];refreshMeta();draw();sendLive()}
+function refreshMeta(){$('mname').value=cur.n;$('mw').value=cur.W;$('mh').value=cur.H}
+function save(){localStorage.setItem('cvmap:'+cur.id,JSON.stringify(toData(cur)));const o=$('map').selectedOptions[0];if(o&&!o.textContent.endsWith('✎'))o.textContent+=' ✎'}
 function snap(){undo.push(JSON.stringify(cur));if(undo.length>100)undo.shift()}
+function changed(){save();draw();sendLive()}
 
-const W=()=>cur.map[0].length,H=()=>cur.map.length,ch=(x,y)=>cur.map[y][x],hh=(x,y)=>+cur.h[y][x],
-  solid=(x,y)=>{const t=TER[ch(x,y)];return !t||t.c>=99},setStr=(arr,x,y,v)=>{arr[y]=arr[y].slice(0,x)+v+arr[y].slice(x+1)};
-/* tiles a unit can't reach from the first deploy tile, stepping at most J levels at a time */
-function unreachable(J){const[sx,sy]=cur.start[0]||[0,0],seen=new Set([sx+','+sy]),st=[[sx,sy]];
-  while(st.length){const[x,y]=st.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;
-    if(nx<0||ny<0||nx>=W()||ny>=H()||seen.has(k)||solid(nx,ny)||Math.abs(hh(nx,ny)-hh(x,y))>J)continue;seen.add(k);st.push([nx,ny])}}
-  const out=[];for(let y=0;y<H();y++)for(let x=0;x<W();x++)if(!solid(x,y)&&!seen.has(x+','+y))out.push([x,y]);return out}
-function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))));return`rgb(${c})`}
-const isVoid=(x,y)=>ch(x,y)==='_';
-/* the image for tile x,y: its variant if it has one, else the terrain's main tile */
-const texAt=(x,y)=>{const k=(TER[ch(x,y)]||{}).k,n=+cur.v[y][x]||0,vn=n&&(TILE_VARS[k]||[])[n-1];return vn&&TEX[vn]||TEX[k]};
-const colOf=c=>KCOL[(TER[c]||{}).k]||'#ff00ff';
+/* ---- drawing the top-down grid ---- */
+function draw(){const cv=$('grid'),g=cv.getContext('2d');if(!cur){cv.width=cv.height=0;return}
+  cv.width=cur.W*S;cv.height=cur.H*S;g.imageSmoothingEnabled=false;
+  const st=new Set(cur.start.map(([x,y])=>x+','+y));
+  for(let y=0;y<cur.H;y++)for(let x=0;x<cur.W;x++){const c=cur.cells[y][x],T=TER[c.t],X=x*S,Y=y*S;
+    if(!T||T.void){g.fillStyle='#08080c';g.fillRect(X,Y,S,S);continue}
+    const tex=img((c.v&&T.variants[c.v-1])||T.art);if(tex)g.drawImage(tex,X,Y,S,S);else{g.fillStyle=swatch(T);g.fillRect(X,Y,S,S)}
+    const pk=c.x&&/^pick (\d+)$/.exec(c.x),pa=T.prop?img(pk&&T.picks?T.picks[+pk[1]-1]||T.prop:T.prop):null;if(pa)fit(g,pa,X,Y,1);
+    if(c.x&&!pk&&DEC[c.x]){const d=DEC[c.x],a=img(d.art);if(a)fit(g,a,X,Y,Math.min(1.6,Math.max(.5,d.scale||1)));else{g.fillStyle='#e8c15a';g.fillRect(X+S/2-3,Y+S/2-3,6,6)}}
+    if(cur.h){const hv=cur.h[y][x];if(tool==='height'){g.fillStyle=`rgba(255,${230-hv*30},${120-hv*15},${.12+hv*.07})`;g.fillRect(X,Y,S,S)}
+      if(hv||tool==='height'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(X+1,Y+1,11,12);g.fillStyle='#fff';g.font='10px sans-serif';g.fillText(hv,X+3,Y+11)}}
+    if(st.has(x+','+y)){g.strokeStyle='#5aa0e8';g.lineWidth=3;g.strokeRect(X+2,Y+2,S-4,S-4)}}
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;for(let i=0;i<=cur.W;i++){g.beginPath();g.moveTo(i*S+.5,0);g.lineTo(i*S+.5,cur.H*S);g.stroke()}for(let i=0;i<=cur.H;i++){g.beginPath();g.moveTo(0,i*S+.5);g.lineTo(cur.W*S,i*S+.5);g.stroke()}
+  $('out').value=entryText(cur);checks()}
+function fit(g,a,X,Y,k){const w=S*k,h=w*a.naturalHeight/a.naturalWidth;g.drawImage(a,X+(S-w)/2,Y+S-h-2,w,h)}
+function swatch(T){let n=0;for(const ch of T.k)n=(n*31+ch.charCodeAt(0))>>>0;return`hsl(${n%360},30%,38%)`}
 
-/* resize to NW x NH, adding or cutting evenly round the edges; everything placed on the map shifts with it */
-function resize(NW,NH){const w=W(),h=H();if(NW===w&&NH===h)return;snap();const dx=Math.floor((NW-w)/2),dy=Math.floor((NH-h)/2);
-  const cnt={};cur.map.join('').split('').forEach(c=>{if(c!=='_')cnt[c]=(cnt[c]||0)+1});const g=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'.';
-  const remap=(rows,fill)=>Array.from({length:NH},(_,y)=>Array.from({length:NW},(_,x)=>{const ox=x-dx,oy=y-dy;return rows[oy]&&rows[oy][ox]!==undefined?rows[oy][ox]:fill}).join(''));
-  cur.map=remap(cur.map,g);cur.h=remap(cur.h,'0');cur.v=remap(cur.v,'0');cur.d=remap(cur.d,'0');
-  const mv=p=>p&&[p[0]+dx,p[1]+dy],inside=p=>p&&p[0]>=0&&p[1]>=0&&p[0]<NW&&p[1]<NH;
-  cur.start=cur.start.map(mv).filter(inside);if(cur.boss)cur.boss=inside(mv(cur.boss))?mv(cur.boss):null;if(cur.villager)cur.villager=inside(mv(cur.villager))?mv(cur.villager):null;
-  save();buildPalette();draw()}
-function draw(){
-  const g=$('grid'),c=g.getContext('2d'),w=W(),h=H();$('mw').value=w;$('mh').value=h;g.width=w*S;g.height=h*S;
-  const u2=new Set(unreachable(2).map(p=>p+'')),u1=new Set(unreachable(1).map(p=>p+''));
-  c.textAlign='center';c.textBaseline='middle';
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=hh(x,y);
-    if(isVoid(x,y)){/* void: empty square, no tile in game */c.fillStyle='#0b0b10';c.fillRect(x*S,y*S,S,S);c.strokeStyle='#2c2a34';c.lineWidth=1;c.setLineDash([3,3]);c.strokeRect(x*S+.5,y*S+.5,S-1,S-1);c.setLineDash([]);continue}
-    const tx=texAt(x,y);
-    if(tx){/* the middle of the diamond tile art, which is all texture */c.drawImage(tx,tx.width*.3,tx.height*.3,tx.width*.4,tx.height*.4,x*S,y*S,S,S);if(v){c.fillStyle=`rgba(255,255,255,${.07*v})`;c.fillRect(x*S,y*S,S,S)}}
-    else{c.fillStyle=shade(colOf(ch(x,y)),1+.17*v);c.fillRect(x*S,y*S,S,S)}c.strokeStyle='#14141a';c.lineWidth=1;c.strokeRect(x*S+.5,y*S+.5,S-1,S-1);
-    if(solid(x,y)){c.strokeStyle='#0008';c.beginPath();c.moveTo(x*S+6,y*S+6);c.lineTo(x*S+S-6,y*S+S-6);c.moveTo(x*S+S-6,y*S+6);c.lineTo(x*S+6,y*S+S-6);c.stroke()}
-    {const n=itemArt(x,y),im=n&&propImg(n),f=!featK(x,y)&&(DECOR_ITEMS[ITEM_CODES.indexOf(cur.d[y][x])]||[])[4]||[1,1];if(im)c.drawImage(im,x*S+4,y*S+4,f[0]*S-8,f[1]*S-8)}/* a bigger piece spans its footprint */
-    if(v){c.font='bold 15px system-ui';c.fillStyle='#000a';c.fillText(v,x*S+S/2+1,y*S+S/2+1);c.fillStyle='#fff';c.fillText(v,x*S+S/2,y*S+S/2)}
-    if(u2.has(x+','+y)){c.strokeStyle='#ff4a4a';c.lineWidth=3;c.strokeRect(x*S+3,y*S+3,S-6,S-6)}
-    else if(u1.has(x+','+y)){c.strokeStyle='#ffa03a';c.lineWidth=2;c.setLineDash([4,3]);c.strokeRect(x*S+4,y*S+4,S-8,S-8);c.setLineDash([])}}
-  if(cur.boss){const[x,y]=cur.boss;c.strokeStyle='#ff5a5a';c.lineWidth=3;c.strokeRect(x*S+5,y*S+5,S-10,S-10);c.font='bold 10px system-ui';c.fillStyle='#ffb0b0';c.fillText('B',x*S+11,y*S+12)}
-  if(cur.villager){const[x,y]=cur.villager;c.strokeStyle='#5ad05a';c.lineWidth=3;c.strokeRect(x*S+5,y*S+5,S-10,S-10);c.font='bold 13px system-ui';c.fillStyle='#b8ffb0';c.fillText('V',x*S+15,y*S+25)}
-  cur.start.forEach(([x,y],i)=>{c.strokeStyle='#5aaaff';c.lineWidth=3;c.strokeRect(x*S+5,y*S+5,S-10,S-10);c.font='bold 10px system-ui';c.fillStyle='#9fd0ff';c.fillText(i+1,x*S+11,y*S+12)});
-  drawIso();sendLive();
-  const steps=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!solid(x,y))for(const[dx,dy]of[[1,0],[0,1]]){const nx=x+dx,ny=y+dy;if(nx<w&&ny<h&&!solid(nx,ny)&&Math.abs(hh(x,y)-hh(nx,ny))>2)steps.push(1)}
-  const sh=cur.start.map(([x,y])=>hh(x,y));
-  $('checks').innerHTML=[
-    u2.size?`<b>${u2.size} tiles nobody can reach</b> (red boxes).`:'<span class="ok">Every tile can be reached.</span>',
-    u1.size?`${u1.size} tiles armoured units (jump 1) can’t reach (orange dashes).`:'<span class="ok">Armoured units can reach everywhere.</span>',
-    steps.length?`${steps.length} cliff edges (a step of 3+ between walkable tiles).`:'',
-    cur.start.some(([x,y])=>isVoid(x,y))||(cur.boss&&isVoid(...cur.boss))?'<b>A deploy or boss tile is on Void</b>: move it onto a real tile.':'',
-    `Deploy tiles: ${cur.start.length}, at height ${Math.min(...sh)}–${Math.max(...sh)}.`,
-    'Rules in game: a unit steps up or down 2 levels (1 in Plate). Attacking from above: +10 Hit and +1 damage a level (max 3); bows reach 1 tile further per 2 levels.'
-  ].filter(Boolean).join('<br>');
-  const town=MAPS[cur.id].town;/* a Defence map: the third line replaces its row in TOWNS, the fourth its entry in TOWN_AT */
-  $('out').value=`MAPS.${cur.id}.h=[${cur.h.map(r=>JSON.stringify(r)).join(', ')}];\nMAPS.${cur.id}.v=[${cur.v.map(r=>JSON.stringify(r)).join(', ')}];\n`+(cur.d.join('').replace(/0/g,'')?`MAPS.${cur.id}.d=[${cur.d.map(r=>JSON.stringify(r)).join(', ')}];\n`:'')+'  '+(town?`${town}:${JSON.stringify(cur.map)},\n  ${town}:{start:${JSON.stringify(cur.start)}${cur.villager?`,villager:${JSON.stringify(cur.villager)}`:''}},`:`${cur.id}:{n:${JSON.stringify(cur.n)},map:${JSON.stringify(cur.map)},start:${JSON.stringify(cur.start)}${cur.boss?`,boss:${JSON.stringify(cur.boss)}`:''}},`);
-}
-/* live preview: post the map to the game in the iframe (index.html?preview), at most every 120ms while painting */
-let liveT=0,liveReady=false;
-const biomeOf=id=>{const r=REG.find(r=>r.ids.includes(id));return r?r.id:'forest'};
-function sendLive(){clearTimeout(liveT);liveT=setTimeout(()=>{const f=$('live');if(f&&f.contentWindow&&cur)f.contentWindow.postMessage({map:cur.map,h:cur.h,v:cur.v,d:cur.d,start:cur.start,biome:biomeOf(cur.id)},'*')},120)}
-addEventListener('message',e=>{if(e.data&&e.data.previewReady){liveReady=true;sendLive()}});
-/* the same diamond view as the game, drawn flat for Download PNG */
-function drawIso(){
-  const cv=$('iso'),c=cv.getContext('2d'),w=W(),h=H(),TW=64,TH=32,LH=15,maxH=Math.max(...cur.h.join('').split('').map(Number));
-  cv.width=(w+h)*TW/2+20;cv.height=(w+h)*TH/2+maxH*LH+40;const ox=h*TW/2+10,oy=maxH*LH+16;
-  const tiles=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)tiles.push([x,y]);tiles.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
-  const starts=new Set(cur.start.map(p=>p+''));
-  for(const[x,y]of tiles){if(isVoid(x,y))continue;const v=hh(x,y),px=ox+(x-y)*TW/2,py=oy+(x+y)*TH/2-v*LH,base=colOf(ch(x,y)),side=Math.max(v,0)*LH+6;
-    c.fillStyle=shade(base,.55);c.beginPath();c.moveTo(px-TW/2,py+TH/2);c.lineTo(px,py+TH);c.lineTo(px,py+TH+side);c.lineTo(px-TW/2,py+TH/2+side);c.fill();
-    c.fillStyle=shade(base,.72);c.beginPath();c.moveTo(px+TW/2,py+TH/2);c.lineTo(px,py+TH);c.lineTo(px,py+TH+side);c.lineTo(px+TW/2,py+TH/2+side);c.fill();
-    c.fillStyle=shade(base,1+.1*v);c.beginPath();c.moveTo(px,py);c.lineTo(px+TW/2,py+TH/2);c.lineTo(px,py+TH);c.lineTo(px-TW/2,py+TH/2);c.closePath();c.fill();
-    c.strokeStyle=starts.has(x+','+y)?'#5aaaff':'#0004';c.lineWidth=starts.has(x+','+y)?2:1;c.stroke();
-    if(solid(x,y)){c.fillStyle=shade(base,.8);c.beginPath();c.moveTo(px-TW/4,py+TH/2+2);c.lineTo(px,py-TH*.6);c.lineTo(px+TW/4,py+TH/2+2);c.fill()}}
-}
-function buildPalette(){const r=REG[$('region').value],/* every terrain used on any of this region's maps, so painting a tile out never takes it off the brush list */
-  used=[...new Set(cur.map.join('')+(r?r.ids.map(id=>MAPS[id].map.join('')).join(''):''))],common=['^','w','=','_',...(used.includes('n')?['C']:[])];/* desert maps (sand) also offer Cactus */
-  /* this region's terrain first, then every other terrain in the game (so any tile can go on any map) */
-  const keys=[...used,...Object.keys(TER).filter(k=>!used.includes(k)&&common.includes(k))].filter(k=>TER[k]),more=Object.keys(TER).filter(k=>!keys.includes(k));if(!tbrush||!TER[tbrush])tbrush=keys[0];
-  const tb=k=>`<button class="sw${k===tbrush?' on':''}" data-t="${k}"><i style="background:${colOf(k)}"></i>${TER[k].n} <span class="msg">${k==='_'?'(no tile)':TER[k].c>=99?'(solid)':''}</span></button>`;
-  /* a feature (tree, rock, cactus...): pick which art it gets as you paint (the first unless you pick another) */
-  const tk=(TER[tbrush]||{}).k,tl=propList(tk);if(!tl)tart=0;else if(!tart||tart>tl.length)tart=1;
-  const tbtn=(i,n,t)=>`<button class="vt${tart===i?' on':''}" data-ta="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
-  $('tpal').innerHTML=keys.map(tb).join('')+(tl?`<div class="msg" style="margin-top:8px">${TER[tbrush].n}: art to paint</div><div class="row" style="margin-bottom:8px">${tl.map(([n],i)=>tbtn(i+1,n,n)).join('')}</div>`:'')
-    +(more.length?`<details style="margin-top:8px"${more.includes(tbrush)?' open':''}><summary class="msg">More terrain (${more.length})</summary>${more.map(tb).join('')}</details>`:'');
-  $('tpal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tbrush=b.dataset.t;tart=0;buildPalette()});
-  $('tpal').querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{tart=+b.dataset.ta;buildPalette()});
-  /* tile art: one row per terrain on this map that has variants; the main tile first */
-  const ks=[...new Set(used.map(c=>(TER[c]||{}).k))].filter(k=>(TILE_VARS[k]||[]).some(v=>have.has(v)));if(!ks.includes(vk)){vk=ks[0]||null;vi=0}
-  $('vpal').innerHTML=ks.length?ks.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${[k,...TILE_VARS[k]].map((n,i)=>have.has(n)?`<button class="vt${k===vk&&i===vi?' on':''}" data-vk="${k}" data-vi="${i}" title="${n}" style="padding:3px"><img src="../art/tiles/${n}.png" width="34" height="34" style="display:block"></button>`:'').join('')}</div>`).join(''):'<p class="msg">No terrain on this map has other versions.</p>';
-  $('vpal').querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{vk=b.dataset.vk;vi=+b.dataset.vi;buildPalette()});
-  /* items: the decorations, then each feature on this map with its art choices */
-  const btn=(k,i,n,t)=>`<button class="vt${ibrush.k===k&&ibrush.i===i?' on':''}" data-ik="${k}" data-ii="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
-  /* every feature with art choices (not only those on this map) */
-  const fk=[...new Set(Object.values(TER).map(t=>t.k))].filter(k=>propList(k));if(ibrush.k!=='decor'&&!fk.includes(ibrush.k))ibrush={k:'decor',i:1};
-  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n,,,t,f],i)=>{const nm=f?`${n} (${f[0]}×${f[1]} tiles)`:n;return t==='chest'?'':btn('decor',i+1,n,t==='block'?nm+' (blocks movement)':t==='cover'?nm+' (+10 Avoid)':t==='span'?nm+' (paint it along a line of tiles, land to land)':nm)}).join('')}</div>`
-    +(DECOR_ITEMS.some(d=>d[3]==='chest')?`<div class="msg">Chest (opened by a unit ending its move on it: 15 gold and an item)</div><div class="row" style="margin-bottom:8px">${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?btn('decor',i+1,n,n):'').join('')}</div>`:'')
-    +fk.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${btn(k,0,'','By tile')}${propList(k).map(([n],i)=>btn(k,i+1,n,n)).join('')}</div>`).join('');
-  $('ipal').querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ibrush={k:b.dataset.ik,i:+b.dataset.ii};buildPalette()})}
-/* the art choices for a feature kind on this map's region (null: not a feature with choices) */
-function propList(k){const l=KIND_ROCKS[k]||k==='boulder'&&REGION_ROCKS[biomeOf(cur.id)];return l&&l.length?l:null}
-const featK=(x,y)=>{const k=(TER[ch(x,y)]||{}).k;return PROPS[k]!==undefined?k:null};
-/* item art drawn on the grid: a decoration, or the art a feature uses (chosen, or the game's pick by tile) */
-const PIMG={};function propImg(n){if(!PIMG[n]){PIMG[n]=new Image();PIMG[n].onload=()=>cur&&draw();PIMG[n].src='../art/props/'+n+'.png'}return PIMG[n].complete&&PIMG[n].naturalWidth?PIMG[n]:null}
-function itemArt(x,y){const i=cur.d&&cur.d[y]?ITEM_CODES.indexOf(cur.d[y][x])+1:0,k=featK(x,y);
-  if(k){const l=propList(k);if(!l)return null;const ld=l.filter(r=>!r[2]);return(i?l[i-1]||l[0]:ld[(x*7+y*13)%ld.length])[0]}return i&&DECOR_ITEMS[i-1]?DECOR_ITEMS[i-1][0]:null}
+/* ---- painting ---- */
+function cellAt(e){const r=$('grid').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*cur.W),y=Math.floor((e.clientY-r.top)/r.height*cur.H);return x>=0&&y>=0&&x<cur.W&&y<cur.H?[x,y]:null}
+function apply(e,first){const p=cellAt(e);if(!p)return;const[x,y]=p,c=cur.cells[y][x];
+  if(e.altKey){brush.terrain=c.t;if(c.x&&!/^pick/.test(c.x))brush.decor=c.x;if(cur.h)brush.height=cur.h[y][x];if(c.v)brush.variant=c.v;setTool(tool);return}
+  if(first)snap();
+  if(tool==='terrain'){const keepX=c.x&&!/^pick/.test(c.x)&&!TER[brush.terrain].prop?c.x:null;Object.assign(c,{t:brush.terrain,v:0,x:keepX})}
+  else if(tool==='decor'){if(TER[c.t].prop&&brush.decor)return status('That tile is a feature (rock, tree…): pick its art with Feature art instead.');c.x=brush.decor}
+  else if(tool==='height'){if(!cur.h)cur.h=cur.cells.map(r=>r.map(()=>0));cur.h[y][x]=brush.height}
+  else if(tool==='variant'){const T=TER[c.t],n=(T.variants||[]).length;if(!n)return status(`${c.t} has no art variants.`);c.v=brush.variant>n?0:brush.variant}
+  else if(tool==='pick'){const T=TER[c.t];if(!T.picks)return status(`${c.t} has no art to pick from.`);c.x=brush.pick?'pick '+brush.pick:null}
+  else if(tool==='start'){if(!first)return;const i=cur.start.findIndex(([a,b])=>a===x&&b===y);if(i>=0)cur.start.splice(i,1);else cur.start.push([x,y])}
+  changed()}
+$('grid').onpointerdown=e=>{if(!cur)return;painting=true;$('grid').setPointerCapture(e.pointerId);apply(e,true)};
+$('grid').onpointermove=e=>{if(!cur)return;const p=cellAt(e);if(p){const c=cur.cells[p[1]][p[0]];$('cellinfo').textContent=`${p[0]}, ${p[1]}: ${tokOf(c)}${cur.h?' · height '+cur.h[p[1]][p[0]]:''}`}if(painting&&tool!=='start')apply(e,false)};
+$('grid').onpointerup=()=>painting=false;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undo.length){cur=JSON.parse(undo.pop());refreshMeta();changed()}});
+function status(t){$('status').textContent=t;clearTimeout(status.t);status.t=setTimeout(()=>$('status').textContent='',3000)}
 
-function cell(e){const r=$('grid').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W()),y=Math.floor((e.clientY-r.top)/r.height*H());return x>=0&&y>=0&&x<W()&&y<H()?[x,y]:null}
-function apply(e,first){const p=cell(e);if(!p)return;const[x,y]=p;
-  if(tool==='height'){let v=e.button===2?hh(x,y)-1:e.shiftKey?hh(x,y)+1:brush;if(!first&&(e.button===2||e.shiftKey))return;v=Math.max(0,Math.min(6,v));if(v===hh(x,y))return;setStr(cur.h,x,y,String(v))}
-  else if(tool==='terrain'){const dc=tart?ITEM_CODES[tart-1]:'0';if(ch(x,y)===tbrush&&cur.d[y][x]===dc)return;const nw=ch(x,y)!==tbrush;setStr(cur.map,x,y,tbrush);setStr(cur.v,x,y,'0');setStr(cur.d,x,y,dc);if(nw)buildPalette()}/* tart: the feature art picked to paint (0: by tile) */
-  else if(tool==='variant'){if(!vk||(TER[ch(x,y)]||{}).k!==vk||+cur.v[y][x]===vi)return;setStr(cur.v,x,y,String(vi))}
-  else if(tool==='items'){const k=featK(x,y),c=e.button===2||!ibrush.i?'0':ITEM_CODES[ibrush.i-1];
-    if(c!=='0'&&(ibrush.k==='decor'?k||isVoid(x,y):k!==ibrush.k))return;/* decorations on open tiles only; a feature's art only on that feature */
-    if(cur.d[y][x]===c)return;setStr(cur.d,x,y,c)}
-  else if(tool==='deploy'&&dslot==='V'){if(!first||!MAPS[cur.id].town||solid(x,y))return;cur.villager=e.button===2?null:[x,y]}
-  else if(tool==='deploy'){if(!first)return;const S0=cur.start,i=S0.findIndex(s=>s[0]===x&&s[1]===y);
-    /* right-click: remove that tile (the numbers after it move down one). Otherwise put unit dslot here: an empty tile takes it (a number past the
-       end becomes the next one), a numbered tile swaps with it; then the brush moves on to the next number */
-    if(e.button===2){if(i<0)return;S0.splice(i,1)}
-    else{const n=Math.min(dslot-1,i>=0?S0.length-1:S0.length);if(i===n)return;if(i>=0)[S0[i],S0[n]]=[S0[n],S0[i]];else if(solid(x,y))return;else S0[n]=[x,y];dslot=Math.min(6,n+2)}
-    dbtns()}
-  save();draw()}
-$('grid').addEventListener('contextmenu',e=>e.preventDefault());
-$('grid').addEventListener('mousedown',e=>{snap();drag=true;apply(e,true)});
-$('grid').addEventListener('mousemove',e=>{if(drag)apply(e,false)});
-addEventListener('mouseup',()=>drag=false);
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(o=>o.classList.toggle('on',o===b));
-  $('heightTools').hidden=tool!=='height';$('terrainTools').hidden=tool!=='terrain';$('variantTools').hidden=tool!=='variant';$('itemTools').hidden=tool!=='items';$('deployTools').hidden=tool!=='deploy'});
-function dbtns(){$('dbtns').innerHTML=[1,2,3,4,5,6].map(v=>`<button class="hb${v===dslot?' on':''}" data-d="${v}">${v}</button>`).join('')+(cur&&MAPS[cur.id].town?`<button class="hb${dslot==='V'?' on':''}" data-d="V" title="The villager to protect (Defence maps). Right-click removes them">V</button>`:'');$('dbtns').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dslot=b.dataset.d==='V'?'V':+b.dataset.d;dbtns()})}dbtns();
-function hbtns(){$('hbtns').innerHTML=[0,1,2,3,4,5,6].map(v=>`<button class="hb${v===brush?' on':''}" data-h="${v}">${v}</button>`).join('');$('hbtns').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{brush=+b.dataset.h;hbtns()})}hbtns();
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(/^[0-6]$/.test(e.key)){if(tool==='deploy'){if(e.key!=='0'){dslot=+e.key;dbtns()}}else{brush=+e.key;hbtns()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
-$('resize').onclick=()=>{const cl=v=>Math.max(6,Math.min(30,+v||15));resize(cl($('mw').value),cl($('mh').value))};
-$('undo').onclick=()=>{if(!undo.length)return;cur=JSON.parse(undo.pop());save();draw()};
-$('reset').onclick=()=>{if(!confirm('Throw away your edits to this map?'))return;try{localStorage.removeItem('sbmap:'+cur.id)}catch(e){}snap();cur=gameVersion(cur.id);draw()};
-$('copy').onclick=()=>{navigator.clipboard.writeText($('out').value).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1200)})};
-$('png').onclick=()=>{const a=$('grid'),b=$('iso'),cv=document.createElement('canvas'),pad=16;cv.width=a.width+b.width+pad*3;cv.height=Math.max(a.height,b.height)+pad*2+24;
-  const c=cv.getContext('2d');c.fillStyle='#1c1a20';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#f0d278';c.font='bold 16px system-ui';c.fillText(cur.n,pad,pad+12);
-  c.drawImage(a,pad,pad+24);c.drawImage(b,a.width+pad*2,pad+24);const l=document.createElement('a');l.download=cur.id+'.png';l.href=cv.toDataURL();l.click()};
-load();
+/* ---- tool options and the palette ---- */
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('search').oninput=()=>setTool(tool);
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+  const q=$('search').value.toLowerCase(),o=$('toolopts'),pal=$('pal');o.innerHTML='';pal.innerHTML='';$('search').hidden=!(t==='terrain'||t==='decor');
+  const btn=(on,label,art,attr)=>`<button class="${on?'on':''}" ${attr}>${art?`<img src="../${art}" alt="">`:'<span class="sw"></span>'}${label}</button>`;
+  if(t==='terrain'){$('palh').textContent='Terrain';pal.innerHTML=PAL.terrain.filter(T=>!q||T.name.toLowerCase().includes(q)).map(T=>btn(T.name===brush.terrain,T.name,T.prop||T.art,`data-t="${T.name}"`)).join('')}
+  else if(t==='decor'){$('palh').textContent='Decorations';pal.innerHTML=btn(!brush.decor,'none (clear)',null,'data-d=""')+PAL.decor.filter(d=>!q||d.id.includes(q)).map(d=>btn(d.id===brush.decor,d.id,d.art,`data-d="${d.id}"`)).join('')}
+  else if(t==='height'){$('palh').textContent='Height';o.innerHTML='<div class="row">'+[0,1,2,3,4,5,6,7,8,9].map(v=>`<button class="${v===brush.height?'on':''}" data-h="${v}">${v}</button>`).join('')+'</div><p class="hint">0 is ground. A step of more than 1 between tiles is a cliff units can’t climb.</p>'}
+  else if(t==='variant'){$('palh').textContent='Art variants';const T=TER[brush.terrain];o.innerHTML='<p class="hint">Paints art variant n on whatever terrain is under the cursor (0 = its normal art).</p><div class="row">'+[0,1,2,3,4,5,6].map(v=>`<button class="${v===brush.variant?'on':''}" data-v="${v}">${v}</button>`).join('')+'</div>';
+    pal.innerHTML=PAL.terrain.filter(T=>T.variants.some(Boolean)).map(T=>`<div style="grid-column:1/-1" class="hint">${T.name}</div>`+[T.art,...T.variants].map((a,i)=>a?btn(false,'#'+i,a,`data-v="${i}"`):'').join('')).join('')}
+  else if(t==='pick'){$('palh').textContent='Feature art';o.innerHTML='<p class="hint">Rocks, trees and the like: which of their art a tile uses. 0 lets the game choose.</p>';
+    pal.innerHTML=btn(!brush.pick,'0: game picks',null,'data-p="0"')+PAL.terrain.filter(T=>T.picks).map(T=>`<div style="grid-column:1/-1" class="hint">${T.name}</div>`+T.picks.map((a,i)=>btn(brush.pick===i+1,'pick '+(i+1),a,`data-p="${i+1}"`)).join('')).join('')}
+  else if(t==='start'){$('palh').textContent='Deploy tiles';o.innerHTML=`<p class="hint">Click tiles to add or remove deploy spots (outlined blue). ${cur?cur.start.length:0} now.</p>`}
+  pal.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{brush.terrain=b.dataset.t;setTool(t)});
+  pal.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{brush.decor=b.dataset.d||null;setTool(t)});
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{brush.height=+b.dataset.h;setTool(t)});
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{brush.variant=+b.dataset.v;setTool(t)});
+  pal.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{brush.pick=+b.dataset.p;setTool(t)});
+  draw()}
+
+/* ---- map settings ---- */
+$('mname').onchange=()=>{if(!cur)return;snap();cur.n=$('mname').value;changed()};
+$('resize').onclick=()=>{if(!cur)return;const W=+$('mw').value,H=+$('mh').value;if(W<5||H<5||W>40||H>40)return status('Maps are 5 to 40 tiles a side.');snap();
+  const fill=()=>({t:brush.terrain,v:0,x:null});
+  cur.cells=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>cur.cells[y]&&cur.cells[y][x]?cur.cells[y][x]:fill()));
+  if(cur.h)cur.h=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>cur.h[y]&&cur.h[y][x]!=null?cur.h[y][x]:0));
+  cur.start=cur.start.filter(([x,y])=>x<W&&y<H);cur.W=W;cur.H=H;changed()};
+$('reset').onclick=()=>{if(!cur||!confirm('Throw away your edits to this map?'))return;localStorage.removeItem('cvmap:'+cur.id);if(MAP_DATA[cur.id])pickMap();else fillMaps()};
+$('newmap').onclick=()=>{const id=prompt('Map id (letters and digits, e.g. forest3):');if(!id||!/^[A-Za-z]\w*$/.test(id))return;if(MAP_DATA[id]||draft(id))return status('That id is taken.');
+  const W=15,H=15;cur={id,n:'New map',start:[[7,14],[6,14],[8,14]],extra:{},W,H,cells:Array.from({length:H},()=>Array.from({length:W},()=>({t:brush.terrain,v:0,x:null}))),h:null};
+  save();$('region').value='new';fillMaps();$('map').value=id;pickMap()};
+$('copy').onclick=()=>navigator.clipboard.writeText($('out').value).then(()=>status('Copied'));
+
+/* ---- checks: deploy tiles, and ground the deploy tiles can't reach ---- */
+function checks(){if(!cur)return;const out=[],walk=(x,y)=>{const T=TER[cur.cells[y][x].t];return T&&!T.void&&T.cost<99};
+  if(cur.start.length<3)out.push(`Only ${cur.start.length} deploy tile${cur.start.length===1?'':'s'} (most maps have 6).`);
+  for(const[x,y]of cur.start)if(!walk(x,y))out.push(`Deploy tile ${x},${y} isn't walkable.`);
+  if(cur.start.length){const seen=new Set(),q=cur.start.filter(([x,y])=>walk(x,y)).map(p=>p.slice());q.forEach(([x,y])=>seen.add(x+','+y));
+    while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=cur.W||b>=cur.H||seen.has(a+','+b)||!walk(a,b))continue;
+      if(cur.h&&Math.abs(cur.h[b][a]-cur.h[y][x])>1)continue;seen.add(a+','+b);q.push([a,b])}}
+    let n=0;for(let y=0;y<cur.H;y++)for(let x=0;x<cur.W;x++)if(walk(x,y)&&!seen.has(x+','+y))n++;if(n)out.push(`${n} walkable tile${n===1?'':'s'} can't be reached from the deploy tiles.`)}
+  $('checks').innerHTML=out.length?out.map(t=>'• '+t).join('<br>'):'Looks fine.'}
+
+/* ---- live view: the game draws the map exactly as in a battle ---- */
+let liveT=0;function sendLive(){clearTimeout(liveT);liveT=setTimeout(()=>{if(!liveReady||!cur)return;const r=PAL.regions.find(r=>r.maps.includes(cur.id));
+  try{$('live').contentWindow.postMessage({data:toData(cur),biome:r?r.id:'forest'},'*')}catch(e){}},250)}
 </script>
 </body>
 </html>
