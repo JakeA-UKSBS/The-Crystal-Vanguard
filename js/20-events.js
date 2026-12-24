@@ -1276,7 +1276,7 @@ Object.assign(EVENTS, {
     t: 'The Tailor',
     art: 'merchant',
     ok: inReg('mountain'),
-    d: 'A tailor sells fireproof cloth from a cart at the foot of the volcano. “Heat-proofed by hand. You’ll thank me later.”',
+    d: 'At the foot of the volcano, a tailor works beside a cart piled with ash-grey cloth, needle flashing. “Woven with salamander thread. It won’t catch, it won’t scorch, and it’ll keep worse than heat off you. You’ll thank me when the mountain wakes.”',
     o: [
       {
         l: 'Buy a heat-proof cloak',
@@ -1288,7 +1288,7 @@ Object.assign(EVENTS, {
           spend(50);
           bump(u, 'res', 3);
           sfx('item');
-          return `${u.name} looks very smart in it. +3 Res.`;
+          return `The tailor takes ${u.name}’s measure by eye and stitches the last seam on the spot. The cloak sits light and cool, even this close to the fire. +3 Res.`;
         }
       },
       {
