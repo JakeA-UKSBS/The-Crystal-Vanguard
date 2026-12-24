@@ -65,11 +65,25 @@ async function devMenu(){
 }
 /* map preview for tools/map-editor.html: it shows index.html?preview in an iframe and posts {map,h,v,start,biome}.
    The map is drawn exactly as in a battle (no units), deploy tiles highlighted; the camera stays put between edits */
+/* for tools/map-editor.html: what can go on a map, by the names MAP_DATA uses, with the art to show for each */
+function mapPalette(){
+  const png=n=>ART_PNG.has(n)?'art/'+n+'.png':null;
+  const terrain=Object.entries(TER).map(([code,t])=>{const k=t.k,rocks=KIND_ROCKS[k]||(k==='boulder'?Object.values(REGION_ROCKS)[0]:null);
+    return{name:t.n,code,k,cost:t.c,void:!!t.v,art:png('tiles/'+k),prop:PROPS[k]?(GEM_ART[k]?png('props/'+GEM_ART[k]):rocks?png('props/'+rocks[0][0]):OVER_T.includes(k)?png('tiles/'+k):png('props/'+k)):null,
+      picks:rocks?rocks.map(r=>png('props/'+r[0])):null,variants:(TILE_VARS[k]||[]).map(v=>v&&png('tiles/'+v))}});
+  const decor=DECOR_ITEMS.map((d,i)=>({id:DECOR_ID[i],art:'art/props/'+d[0]+'.png',scale:d[1],role:d[3]||null,fp:d[4]||null}));
+  const regions=Object.entries(BIOMES).map(([id,B])=>({id,n:B.n,maps:[...(B.maps||[]),B.bossMap,'town_'+id,...(B.townMaps||[])].filter((v,i,a)=>MAP_DATA[v]&&a.indexOf(v)===i),boss:B.bossMap}));
+  return{terrain,decor,regions}}
 function previewMode(){
   document.body.classList.add('preview');let first=true;
   /* fit the whole map (the game's initCam zooms in on small screens and centres on a unit) */
   initCam=()=>{cam.s=fitS();centerOn((MW-1)/2,(MH-1)/2,false)};renderPanel=()=>{};/* no side panel */
-  addEventListener('message',e=>{const d=e.data;if(!d||!d.map)return;
+  addEventListener('message',e=>{const d=e.data;if(!d)return;
+    /* the editor asks for the palette: every terrain, art variant, feature art pick and decoration, with its art */
+    if(d.palette){parent.postMessage({palette:mapPalette()},'*');return}
+    /* a map in MAP_DATA form ({key, tiles, h, start, ...}): expanded the same way the game loads its maps */
+    if(d.data){const m=expandMap('preview',d.data);if(m.decor)m.d=decorCodes('preview',m.decor);Object.assign(d,{map:m.map,h:m.h,v:m.v,d:m.d,start:m.start})}
+    if(!d.map)return;
     run={seed:1,n:1,uid:1,roster:[],act:d.biome==='heart'?3:1,asc:0,relics:[],rr:{},biomes:[d.biome,d.biome],gold:0,meals:[]};
     BATTLE={biome:d.biome,goal:'rout',map:d.map,h:d.h,v:d.v,d:d.d,start:d.start||[],foes:()=>[]};
     const keep={...cam};setMap();state={turn:1,units:[]};phase='player';clearSel();

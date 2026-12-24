@@ -167,7 +167,7 @@ function propsRender(){
     im.classList.toggle('fade',PROPS[k]>=1&&[[x-1,y],[x,y-1],[x-1,y-1]].some(([a,b])=>occ.has(key(a,b))))})}
 
 /* ---- height maps ----
-   Every region's battle and boss maps have hand-made height maps (see 16-maps-battles.js; edit them with tools/map-editor.html).
+   Every region's battle and boss maps have hand-made height maps (h in MAP_DATA, js/16a-map-data.js; edit them with tools/map-editor.html).
    Any outdoor map without one (the towns) gets one generated from its own layout,
    the same every time (seeded by the map's name):
    - smooth rolling noise, higher toward the top of the map (where the enemies wait), scaled by the region's profile
@@ -201,6 +201,12 @@ function autoHeights(id,m,P){
     if(best>=0)h[y][x]=best}
   return h.map(r=>r.join(''));
 }
+/* DECOR_ID: each decoration's name as maps write it (MAP_DATA keys): its file name, plus its footprint or role when the same art is listed twice */
+const DECOR_ID=(()=>{const seen={};return DECOR_ITEMS.map((d,i)=>{const n=d[0];if(!seen[n]){seen[n]=1;return n}return n+' '+(d[4]?d[4].join('x'):d[3]||i)})})();
+/* "pick n": on a feature tile (a rock, a tree...) the code picks its art, the nth of KIND_ROCKS / REGION_ROCKS */
+function decorCodes(id,decor){return decor.map(r=>r.map(n=>{if(!n)return'0';const pk=/^pick (\d+)$/.exec(n);if(pk)return ITEM_CODES[+pk[1]-1];const i=DECOR_ID.indexOf(n);if(i<0)throw new Error(`map ${id}: unknown decoration "${n}"`);return ITEM_CODES[i]}).join(''))}
+/* maps from MAP_DATA: their decorations, by name, become m.d codes now that DECOR_ITEMS exists */
+for(const[id,m]of Object.entries(MAPS))if(m.decor){m.d=decorCodes(id,m.decor);delete m.decor}
 for(const b in BIOMES){const B=BIOMES[b],P=HPROF[b];if(!P)continue;
   for(const id of[...(B.maps||[]),B.bossMap,'town_'+b]){const m=MAPS[id];if(m&&!m.h)m.h=autoHeights(id,m,P)}}
 
