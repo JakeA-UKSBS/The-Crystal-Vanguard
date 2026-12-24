@@ -20,6 +20,8 @@
      boss [x, y]     where the boss stands (boss maps)
      sleepers 1      one cluster of foes starts asleep
      rising 1        Volcano Edge: the magma sinks to show a relic chest, then rises again (magmaTurn)
+     lavaCore [[x, y]...]  with rising: tiles that stay magma even when the crater drains
+     chestAt [x, y]  with rising: where the relic chest sits (else the pool tile nearest its middle)
      behind "..."    Shifting Dunes: foes burst from the sand behind you, with this message
      prisms 1        light beams between the crystals (beamSet)
      avalanche n     an avalanche buries the map column by column from x n (avalancheTurn)
@@ -674,7 +676,7 @@ const MAP_DATA={
       "000000000000000",
       "000000000000000"]},
   /* Volcano Edge: Volcanic Isle battle map, 16×16 */
-  volcanoEdge:{n:"Volcano Edge",start:[[2,13],[3,13],[4,13],[3,14],[4,14],[5,14]],rising:1,
+  volcanoEdge:{n:"Volcano Edge",start:[[2,13],[3,13],[4,13],[3,14],[4,14],[5,14]],rising:1,lavaCore:[[6,6],[7,6],[6,7],[7,7]],chestAt:[9,9],
     key:{"_":"Void", "m":"Rubble", "b":"Basalt", "l":"Magma", "a":"Basalt #1"},
     tiles:[
       "___mmbaaaaabam__",

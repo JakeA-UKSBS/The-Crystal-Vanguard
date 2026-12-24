@@ -220,7 +220,7 @@ function bonusShort(){const s=bonusState();if(!s)return'';const b=state.bonus;
 function avTiles(){const s=new Set();if(!BATTLE||!state||!BATTLE.avalanche)return s;const i=avRow()+1,x=avCol(i);
   if(i>=0&&x<=avLast())for(let y=0;y<MH;y++){const tt=TER[MAP[y][x]];if(tt&&!tt.v)s.add(key(x,y))}return s}
 function hazardTiles(){const s=new Set();if(!BATTLE||!state)return s;const t=state.turn;
-  if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);if(L>now){const m=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe);m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'&&MAP[y][x]!=='l')s.add(key(x,y))}))}}
+  if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);if(L>now){const m=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe,BATTLE.lavaCore);m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'&&MAP[y][x]!=='l')s.add(key(x,y))}))}}
   return s}
 function hazardText(){if(!BATTLE)return'';const t=state.turn;
   if(BATTLE.avalanche){const i=avRow()+1,x=avCol(i);if(i<0)return`Avalanche from the left <span class="on">in ${-i+1} turns</span>`;if(x<=avLast())return`Avalanche buries column ${x+1} <span class="on">next turn (marked red)</span>`;return'Avalanche over'}
