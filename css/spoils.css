@@ -253,8 +253,10 @@
 /* phones: one column, so nothing runs off the right edge (PC keeps the side-by-side layout above) */
 @media (max-width: 699px) {
   .mbox.spoils {
-    padding: 14px;
+    padding: 24px 18px; /* at least the gold frame's width, so nothing (the "Still to choose" line) sits on the frame */
     gap: 12px;
+    box-sizing: border-box;
+    max-height: calc(100dvh - 20px); /* the whole frame on screen; what doesn't fit scrolls inside it */
   }
   .sp-head {
     flex-wrap: wrap;
