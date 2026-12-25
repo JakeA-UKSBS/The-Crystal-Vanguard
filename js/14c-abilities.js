@@ -501,17 +501,22 @@ function abList(u){
 }
 /* the forecast for an aimed ability */
 function abForecast(u,id,tx,ty){
+  /* the duel-card look (see the attack forecast): the caster's portrait and the ability up top, then a row per unit it touches,
+     with its portrait in a red (foe) or blue (ally) ring, an HP bar showing the damage or healing (flashing), and the details */
   const a=ABIL[id],{foes,allies}=abHits(u,id,tx,ty),rows=[];
-  for(const t of foes){let txt='';if(a.dmg){const V=abVs(u,id,t),tot=V.dmg*V.n;txt=`<b>${V.dmg}${abBonus(u,id,V)}${V.n>1?' ×'+V.n:''}</b> dmg · <b>${V.hit}%</b> · ${t.hp}→${Math.max(0,t.hp-tot)} HP${V.eff?' · <span class="effv">Effective</span>':''}`;
+  const row=(t,side,txt,af)=>`<div class="fda-r ${side}"><div class="fd-ring">${fdPic(t,40)}</div><div class="fda-t"><span class="fda-n">${t.name}${af===0?' <b class="fd-ko">KO</b>':''}</span>${af!=null?fdBar(t.hp,t.maxhp,af):''}<span class="fda-d">${txt}</span></div></div>`;
+  const note=(name,txt)=>`<div class="abf-r"><span class="pc">${name}</span>${txt}</div>`;
+  for(const t of foes){let txt='',af=null;if(a.dmg){const V=abVs(u,id,t),tot=V.dmg*V.n;af=Math.max(0,t.hp-tot);txt=`<b>${V.dmg}${abBonus(u,id,V)}${V.n>1?' ×'+V.n:''}</b> dmg · <b>${V.hit}%</b> hit · ${t.hp}→${af} HP${V.eff?' · <span class="effv">Effective</span>':''}`;
       if(a.chain)txt+=` · jumps to ${chainTo(u,id,t).map(c=>`${c.name} (${abVs(u,id,c,a.chain[1]).dmg})`).join(', ')||'nobody'}`;if(a.push)txt+=canPush(t)?` · push ${a.push}`:' · can’t be pushed';if(a.pull)txt+=canPush(t)?' · pulled in':' · can’t be moved'}
-    if(a.st)txt+=`${txt?' · ':''}${STATUS[a.st[0]].n}${a.st[2]?` (${a.st[2]*100}%)`:''}${a.dmg?'':` · <b>${abVs(u,id,t).hit}%</b>`}`;if(!txt)continue;rows.push(`<div class="abf-r"><span class="ec">${t.name}</span>${txt}</div>`)}
-  for(const t of allies){let txt='';if(a.heal)txt=`+<b>${healAmt(u,id,t)}</b> HP → ${t.hp+healAmt(u,id,t)}/${t.maxhp}`;if(a.cure){const c=[...stList(t).filter(k=>STATUS[k].bad).map(k=>STATUS[k].n),...(t.psn?['Poison']:[]),...(t.stone?['Stone']:[])];if(c.length)txt+=`${txt?' · ':''}cures ${c.join(', ')}`;else if(!a.heal)txt='nothing to cure'}if(a.give)txt+=`${txt?' · ':''}${STATUS[a.give[0]].n}`;if(a.encore)txt+=t.acted?'acts again this turn':'hasn’t acted yet';if(!txt&&!a.heal)continue;rows.push(`<div class="abf-r"><span class="pc">${t.name}</span>${txt||'–'}</div>`)}
-  for(const[k]of a.self||[])rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>${STATUS[k].n}: ${STATUS[k].d}</div>`);
-  if(a.side==='tile'&&!a.wall&&!a.fwall&&!a.acid)rows.unshift(`<div class="abf-r"><span class="pc">${u.name}</span>leaps here</div>`);
-  if(a.rescue&&byId(rescPick))rows.push(`<div class="abf-r"><span class="pc">${byId(rescPick).name}</span>is pulled here</div>`);
-  if(a.tumble)rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>moves up to 2 tiles, then can still act</div>`);
-  return`<div class="ufc-h"><span class="pc">${u.name}</span><b class="abfn">${a.n}</b><span class="abfc">${abCostTxt(u,id)}</span></div>${rows.join('')||'<div class="abf-r">Nobody is in the area.</div>'}
-    <div class="ufc-b"><button class="go" type="button" data-act="abuse">Use</button><button type="button" data-act="abil">Back</button></div>`+(a.dmg?devPanel(foes.map(t=>{const V=abVs(u,id,t);return devBreak(u,t,V.c,{n:a.n,m:V.m,flat:a.flat,dmg:V.dmg,hit:V.hit,hitAdd:a.sure?0:(a.hit||0)+ABIL_HIT,sure:a.sure,hits:a.hits||1})})):'');
+    if(a.st)txt+=`${txt?' · ':''}${STATUS[a.st[0]].n}${a.st[2]?` (${a.st[2]*100}%)`:''}${a.dmg?'':` · <b>${abVs(u,id,t).hit}%</b>`}`;if(!txt)continue;rows.push(row(t,'r',txt,af))}
+  for(const t of allies){let txt='',af=null;if(a.heal){const h=healAmt(u,id,t);af=Math.min(t.maxhp,t.hp+h);txt=`+<b>${h}</b> HP → ${t.hp+h}/${t.maxhp}`}if(a.cure){const c=[...stList(t).filter(k=>STATUS[k].bad).map(k=>STATUS[k].n),...(t.psn?['Poison']:[]),...(t.stone?['Stone']:[])];if(c.length)txt+=`${txt?' · ':''}cures ${c.join(', ')}`;else if(!a.heal)txt='nothing to cure'}if(a.give)txt+=`${txt?' · ':''}${STATUS[a.give[0]].n}`;if(a.encore)txt+=t.acted?'acts again this turn':'hasn’t acted yet';if(!txt&&!a.heal)continue;rows.push(row(t,'b',txt,af))}
+  for(const[k]of a.self||[])rows.push(note(u.name,`${STATUS[k].n}: ${STATUS[k].d}`));
+  if(a.side==='tile'&&!a.wall&&!a.fwall&&!a.acid)rows.unshift(note(u.name,'leaps here'));
+  if(a.rescue&&byId(rescPick))rows.push(note(byId(rescPick).name,'is pulled here'));
+  if(a.tumble)rows.push(note(u.name,'moves up to 2 tiles, then can still act'));
+  return`<div class="fd fda"><div class="fda-h"><div class="fd-who b"><div class="fd-ring">${fdPic(u,56)}</div></div><div class="fda-ab"><b class="abfn">${a.n}</b><span><span class="pc">${u.name}</span> · ${abCostTxt(u,id)}</span></div></div>
+    <div class="fda-rows">${rows.join('')||'<div class="abf-r">Nobody is in the area.</div>'}</div>
+    <div class="ufc-b"><button class="go" type="button" data-act="abuse">Use</button><button type="button" data-act="abil">Back</button></div></div>`+(a.dmg?devPanel(foes.map(t=>{const V=abVs(u,id,t);return devBreak(u,t,V.c,{n:a.n,m:V.m,flat:a.flat,dmg:V.dmg,hit:V.hit,hitAdd:a.sure?0:(a.hit||0)+ABIL_HIT,sure:a.sure,hits:a.hits||1})})):'');
 }
 /* the panel and floating menu for the 'abil' and 'aim' states */
 function abPanel(u){

@@ -1440,3 +1440,87 @@
     animation: none;
   }
 }
+
+/* the ability forecast in the duel-card look (fda): the caster and the ability up top, a row per unit touched */
+.fda-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.fda-h .fd-ring {
+  width: 60px;
+  height: 60px;
+}
+.fda-h .fd-ring img {
+  width: 54px;
+  height: 54px;
+}
+.fda-ab {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fda-ab .abfn {
+  font: 700 17px/1.15 var(--display);
+  color: var(--gold);
+}
+.fda-ab > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.fda-ab .pc {
+  color: #9cc7ff;
+  font-weight: 700;
+}
+.fda-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.fda-r {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding-top: 6px;
+  border-top: 1px solid #3a281c;
+}
+.fda-r .fd-ring {
+  width: 42px;
+  height: 42px;
+  border-width: 2px;
+}
+.fda-r .fd-ring img {
+  width: 38px;
+  height: 38px;
+}
+.fda-r.r .fd-ring {
+  background: radial-gradient(#5e2a24, #260f0c);
+  border-color: var(--red);
+  box-shadow: 0 0 8px rgba(212, 84, 63, 0.5);
+}
+.fda-t {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.fda-n {
+  font: 700 14px var(--display);
+}
+.fda-r.r .fda-n {
+  color: #ff9c8c;
+}
+.fda-r.b .fda-n {
+  color: #9cc7ff;
+}
+.fda-d {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.fd-bar b.up {
+  background: #b8ffb0;
+} /* healing: the HP it gives, flashing */
