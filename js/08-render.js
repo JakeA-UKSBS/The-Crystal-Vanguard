@@ -293,12 +293,20 @@ function renderPanel(){
       const aft=(hp,s)=>Math.max(0,hp-(s?s.dmg*(s.k||s.n*(s.x2||1)):0)),/* every strike: Twin Fangs and brave too */effT=tagsOf(pending).filter(t=>effOf(f.aw).includes(t)||Object.entries(SLAYER).some(([k,v])=>v===t&&has(u,k)));
       /* the forecast pops out on the board next to the fight; the panel keeps the attacker's card */
       h=card(u)+`<p class="hint">Attack ${pending.name}? Click it again, or press Attack.</p>`;
-      fm=`<div class="ufc-h"><span class="pc">${u.name}</span>${list.length>1?'<button class="mini" type="button" data-act="wprev" aria-label="Previous weapon">◀</button>':''}<img src="${icon(f.aw.key)}" alt="" title="${f.aw.n}">${list.length>1?'<button class="mini" type="button" data-act="wnext" aria-label="Next weapon">▶</button>':''}<span class="ec">${pending.name}</span></div>
+      /* the duel card: portraits face off in team-coloured rings with the two weapons between, HP bars show the damage coming (flashing),
+         then damage (with ×strikes), hit, crit and attack speed for each side */
+      const pic=x=>x.cast?`<img src="art/portraits/${x.cast}.png" alt="">`:`<img class="spr" ${picAttrs(uSpr(x),64)} alt="">`,/* no portrait (monsters, recruits): the battle sprite, or its sheet frame */
+        bar=(hp,max,af)=>`<div class="fd-bar"><i style="width:${af/max*100}%"></i><b style="left:${af/max*100}%;width:${(hp-af)/max*100}%"></b></div>`,
+        uA=aft(u.hp,D),pA=aft(pending.hp,A);
+      fm=`<div class="fd"><div class="fd-top"><div class="fd-who b"><div class="fd-ring">${pic(u)}</div><span>${u.name}</span></div>
+        <div class="fd-vs">${list.length>1?'<button class="mini" type="button" data-act="wprev" aria-label="Previous weapon">◀</button>':''}<img src="${icon(f.aw.key)}" alt="" title="${f.aw.n}">${list.length>1?'<button class="mini" type="button" data-act="wnext" aria-label="Next weapon">▶</button>':''}<em>vs</em>${f.dw?`<img src="${icon(f.dw.key)}" alt="" title="${f.dw.n}">`:'<span class="fd-none" title="Can’t strike back">–</span>'}</div>
+        <div class="fd-who r"><div class="fd-ring">${pic(pending)}</div><span>${pending.name}</span></div></div>
       <div class="ufc-w">${f.aw.n}<button class="mini" type="button" data-act="chart" aria-label="Effective damage chart">?</button></div>
       ${A.hd?`<div class="ufc-w hgt">${A.hd>0?`High ground: +${A.hd*10} Hit, +${A.hd} Dmg`:`Low ground: ${A.hd*10} Hit`}</div>`:''}
-      <div class="ufc-g"><b>${u.hp}→${aft(u.hp,D)}</b><i>HP</i><b>${pending.hp}→${aft(pending.hp,A)}</b><b>${dmgTxt(A)}</b><i>DMG</i><b>${D?dmgTxt(D):'–'}</b><b>${A.hit}%</b><i>HIT</i><b>${D?D.hit+'%':'–'}</b><b>${A.crit}%</b><i>CRT</i><b>${D?D.crit+'%':'–'}</b><b>${AS(u,f.aw)}</b><i>AS</i><b>${AS(pending,f.dw)}</b></div>
+      <div class="fd-hp"><div><span>${u.hp} → ${uA}${uA===0?' <b class="fd-ko">KO</b>':''}</span>${bar(u.hp,u.maxhp,uA)}</div><div class="r"><span>${pA===0?'<b class="fd-ko">KO</b> ':''}${pending.hp} → ${pA}</span>${bar(pending.hp,pending.maxhp,pA)}</div></div>
+      <div class="fd-st"><b>${dmgTxt(A)}</b><i>DMG</i><b>${D?dmgTxt(D):'–'}</b><b>${A.hit}%</b><i>HIT</i><b>${D?D.hit+'%':'–'}</b><b>${A.crit}%</b><i>CRIT</i><b>${D?D.crit+'%':'–'}</b><b>${AS(u,f.aw)}</b><i>AS</i><b>${AS(pending,f.dw)}</b></div>
       ${A.eff?`<button type="button" class="effl" data-act="chart">${effT.map(t=>`<img src="${tagArt(t)}" alt="">`).join('')}Effective ×${A.eff}</button>`:''}
-      <div class="ufc-b"><button class="go" type="button" data-act="attack-go">Attack</button><button type="button" data-act="back">Back</button></div>`+devPanel([devBreak(u,pending,A),D&&devBreak(pending,u,D)]);
+      <div class="ufc-b"><button class="go" type="button" data-act="attack-go">Attack</button><button type="button" data-act="back">Back</button></div></div>`+devPanel([devBreak(u,pending,A),D&&devBreak(pending,u,D)]);
     }
   }
   else if(inspect)h=card(inspect)+(inspect.team==='e'?'<p class="hint">Red tiles show where it can strike next turn. Right-click enemies to see detailed stats.</p>':'');
