@@ -845,8 +845,16 @@
 /* region map art behind the run map (Options → General → Map backgrounds); off shows the parchment above.
    Each region's picture comes in as --map-bg (mapBg in BIOMES); the rest use Rhi's lava placeholder */
 .nmap:not(.map-parch) .nm-scroll {
-  background: #0d0415 var(--map-bg, url(../art/nodes/map-bg.png)) center top / cover no-repeat local;
+  background: var(--map-top, #0d0415) var(--map-bg, url(../art/nodes/map-bg.png)) center top / cover no-repeat local;
   image-rendering: pixelated;
+}
+/* PC: the picture always shows its full width (on a narrower map area, e.g. with display scaling, cover would crop its sides),
+   anchored at the bottom where the act starts; any room left at the top is the picture's top colour (--map-top, mapBgTop in BIOMES) */
+@media (min-width: 960px) {
+  .nmap:not(.map-parch) .nm-scroll {
+    background-position: center bottom;
+    background-size: 100% auto;
+  }
 }
 /* a pale halo so the red trails read on the dark map picture */
 .nmap:not(.map-parch) .nm-trails {
