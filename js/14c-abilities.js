@@ -515,7 +515,7 @@ function abForecast(u,id,tx,ty){
   if(a.rescue&&byId(rescPick))rows.push(note(byId(rescPick).name,'is pulled here'));
   if(a.tumble)rows.push(note(u.name,'moves up to 2 tiles, then can still act'));
   return`<div class="fd fda"><div class="fda-h"><div class="fd-who b"><div class="fd-ring">${fdPic(u,56)}</div></div><div class="fda-ab"><b class="abfn">${a.n}</b><span><span class="pc">${u.name}</span> · ${abCostTxt(u,id)}</span></div></div>
-    <div class="fda-rows">${rows.join('')||'<div class="abf-r">Nobody is in the area.</div>'}</div>
+    <div class="fda-rows">${rows.join('')||'<div class="abf-r">No targets.</div>'}</div>
     <div class="ufc-b"><button class="go" type="button" data-act="abuse">Use</button><button type="button" data-act="abil">Back</button></div></div>`+(a.dmg?devPanel(foes.map(t=>{const V=abVs(u,id,t);return devBreak(u,t,V.c,{n:a.n,m:V.m,flat:a.flat,dmg:V.dmg,hit:V.hit,hitAdd:a.sure?0:(a.hit||0)+ABIL_HIT,sure:a.sure,hits:a.hits||1})})):'');
 }
 /* the panel and floating menu for the 'abil' and 'aim' states */
