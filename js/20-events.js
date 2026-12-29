@@ -1306,7 +1306,7 @@ Object.assign(EVENTS, {
     ]
   },
 
-  /* Amberwood: relic (+2 damage against crystal creatures), or EXP. */
+  /* Huntsman’s Hollow: relic (+2 damage against crystal creatures), or EXP. */
   gnome: {
     t: 'The Gnome Scholar',
     art: 'library',
