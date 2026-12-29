@@ -268,6 +268,11 @@ function dmgBonus(r){const src=(r.br&&r.br.pow||[]).filter(([l,v])=>v>0&&!BASE_P
 const bonusChip=src=>{const n=src.reduce((a,[,v])=>a+v,0);return n?`<small class="dmg-up" data-tip="${src.map(([l,v])=>`${l} +${v}`).join(' · ')}" tabindex="0">+${n}</small>`:''};
 /* ▲ effective (×2 might: weakness or slayer), ▼ resisted (half damage) */
 const effMark=r=>r.eff?'<b class="eff-up" data-tip="Effective: weapon might ×2" tabindex="0">▲</b>':r.res?'<b class="eff-down" data-tip="Resisted: half damage" tabindex="0">▼</b>':'';
+/* duel-card pieces, shared by the attack and ability forecasts: a unit's portrait (monsters and recruits without one: the battle sprite
+   or its sheet frame), and an HP bar from hp to af, the change flashing (red for damage, green for healing) */
+const fdPic=(x,h=64)=>x.cast?`<img src="art/portraits/${x.cast}.png" alt="">`:`<img class="spr" ${picAttrs(uSpr(x),h)} alt="">`;
+const fdBar=(hp,max,af)=>af>=hp?`<div class="fd-bar"><i style="width:${hp/max*100}%"></i><b class="up" style="left:${hp/max*100}%;width:${(Math.min(max,af)-hp)/max*100}%"></b></div>`
+  :`<div class="fd-bar"><i style="width:${af/max*100}%"></i><b style="left:${af/max*100}%;width:${(hp-af)/max*100}%"></b></div>`;
 function dmgTxt(r){const k=r.k||r.n*(r.x2||1);/* doubling × brave (Twin Fangs: just the first strike) */return `${r.dmg}${effMark(r)}${bonusChip(dmgBonus(r).src)}${k>1?' ×'+k:''}`}
 function renderPanel(){
   let h='',fm='';const u=sel&&byId(sel);
@@ -295,9 +300,7 @@ function renderPanel(){
       h=card(u)+`<p class="hint">Attack ${pending.name}? Click it again, or press Attack.</p>`;
       /* the duel card: portraits face off in team-coloured rings with the two weapons between, HP bars show the damage coming (flashing),
          then damage (with ×strikes), hit, crit and attack speed for each side */
-      const pic=x=>x.cast?`<img src="art/portraits/${x.cast}.png" alt="">`:`<img class="spr" ${picAttrs(uSpr(x),64)} alt="">`,/* no portrait (monsters, recruits): the battle sprite, or its sheet frame */
-        bar=(hp,max,af)=>`<div class="fd-bar"><i style="width:${af/max*100}%"></i><b style="left:${af/max*100}%;width:${(hp-af)/max*100}%"></b></div>`,
-        uA=aft(u.hp,D),pA=aft(pending.hp,A);
+      const pic=fdPic,bar=fdBar,uA=aft(u.hp,D),pA=aft(pending.hp,A);
       fm=`<div class="fd"><div class="fd-top"><div class="fd-who b"><div class="fd-ring">${pic(u)}</div><span>${u.name}</span></div>
         <div class="fd-vs">${list.length>1?'<button class="mini" type="button" data-act="wprev" aria-label="Previous weapon">◀</button>':''}<img src="${icon(f.aw.key)}" alt="" title="${f.aw.n}">${list.length>1?'<button class="mini" type="button" data-act="wnext" aria-label="Next weapon">▶</button>':''}<em>vs</em>${f.dw?`<img src="${icon(f.dw.key)}" alt="" title="${f.dw.n}">`:'<span class="fd-none" title="Can’t strike back">–</span>'}</div>
         <div class="fd-who r"><div class="fd-ring">${pic(pending)}</div><span>${pending.name}</span></div></div>
