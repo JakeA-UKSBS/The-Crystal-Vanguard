@@ -591,6 +591,14 @@
   width: 116px;
   height: 116px;
 }
+/* the boss is a gem, not a ring: no square gold outline when it's the next room (ok), current or picked; it pulses faster instead */
+.nmap .nm-scroll .nd.n-boss.ok,
+.nmap .nm-scroll .nd.n-boss.cur,
+.nmap .nm-scroll .nd.n-boss.pick {
+  border: 0;
+  box-shadow: none;
+  animation: blight 1.4s ease-in-out infinite;
+}
 .nmap .nm-scroll .nd.n-elite img {
   width: 48px;
   height: 48px;
