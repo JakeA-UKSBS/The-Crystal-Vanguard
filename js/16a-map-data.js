@@ -332,7 +332,7 @@ const MAP_DATA={
       "000000000000000",
       "000000000000000",
       "000000000000000"]},
-  /* Woodland: Huntsman’s Hollow battle map, 15×15 */
+  /* Woodland: The Hollow Woods battle map, 15×15 */
   woodland:{n:"Woodland",start:[[0,11],[2,14],[0,12],[1,13],[2,13],[1,12]],
     key:{"_":"Void", "^":"Boulders", ".":"Ashgrass", "a":"Ashgrass #6", "b":"Dead Wood + pick 2", "c":"Dead Wood + pick 3", "d":"Ashgrass #5", "e":"Ashgrass #4", "f":"Dead Wood + pick 1", "g":"Ashgrass #6 + logs-1", "h":"Ashgrass #5 + tent-1", "i":"Ashgrass #5 + firepit-1", "j":"Cursed Thicket + pick 1", "k":"Ashgrass #5 + logs-1"},
     tiles:[
@@ -367,7 +367,7 @@ const MAP_DATA={
       "433332220111000",
       "433332222201111",
       "444332222221111"]},
-  /* Black Brook: Huntsman’s Hollow battle map, 15×15 */
+  /* Black Brook: The Hollow Woods battle map, 15×15 */
   brook:{n:"Black Brook",start:[[0,7],[0,6],[0,5],[1,10],[2,10],[1,11]],
     key:{"w":"Black Water", "y":"Cursed Thicket", ".":"Ashgrass", "F":"Flagstones", "f":"Dead Wood", "T":"Great Tree", "B":"Stone Bridge", "^":"Boulders", "a":"Ashgrass #1", "b":"Ashgrass #2", "c":"Black Water #1", "d":"Ashgrass #3", "e":"Black Water #3", "g":"Black Water #2", "h":"Ankle-deep Water + lilypad-2"},
     tiles:[
@@ -402,7 +402,7 @@ const MAP_DATA={
       "111111111111000",
       "111111111111100",
       "111111111111110"]},
-  /* Hunter’s Clearing: Huntsman’s Hollow battle map, 15×15 */
+  /* Hunter’s Clearing: The Hollow Woods battle map, 15×15 */
   clearing:{n:"Hunter’s Clearing",start:[[13,6],[13,7],[13,8],[14,6],[14,7],[14,8]],sleepers:1,
     key:{".":"Ashgrass", "_":"Void", "a":"Ashgrass #5", "b":"Cursed Thicket + pick 3"},
     tiles:[
@@ -437,7 +437,7 @@ const MAP_DATA={
       "000000000001111",
       "000000000001111",
       "000000000001111"]},
-  /* Great Bridge: Huntsman’s Hollow battle map, 15×15 */
+  /* Great Bridge: The Hollow Woods battle map, 15×15 */
   greatBridge:{n:"Great Bridge",start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]],
     key:{"f":"Dead Wood", "y":"Cursed Thicket", "w":"Black Water", "=":"Bridge", "a":"Ashgrass #5", "b":"Cursed Thicket + pick 1", "c":"Black Water #1", "d":"Black Water #3", "e":"Black Water #2", "g":"Ashgrass #4"},
     tiles:[
@@ -472,7 +472,7 @@ const MAP_DATA={
       "333333033333233",
       "333333333333333",
       "333333333333333"]},
-  /* Ashen Glade: Huntsman’s Hollow battle map, 15×15 */
+  /* Ashen Glade: The Hollow Woods battle map, 15×15 */
   forest2:{n:"Ashen Glade",start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]],
     key:{"_":"Void", "a":"Dead Wood + pick 5", "b":"Ashgrass #5", "c":"Ashgrass #6", "d":"Ashgrass #5 + reeds-2", "e":"Ashgrass #6 + great-tree-stump", "f":"Ashgrass #5 + desert-cart", "g":"Ashgrass #5 + reeds-1", "h":"Ashgrass #5 + great-tree-stump", "i":"Ashgrass #6 + reeds-1"},
     tiles:[
@@ -507,7 +507,7 @@ const MAP_DATA={
       "111111222000011",
       "514413332222011",
       "555444433333011"]},
-  /* The Hollow Heart: Huntsman’s Hollow boss map, 20×20 */
+  /* The Hollow Heart: The Hollow Woods boss map, 20×20 */
   heart:{n:"The Hollow Heart",start:[[6,17],[7,17],[8,17],[8,18],[9,18],[10,18]],boss:[9,2],
     key:{"_":"Void", "w":"Black Water", "P":"Blighted Sapphire", "a":"Ashgrass #5 + great-tree-stump", "b":"Ashgrass #5", "c":"Cursed Thicket + pick 3", "d":"Boulders + pick 1", "e":"Ashgrass #5 + chest-wood", "f":"Ashgrass #6", "g":"Great Tree + pick 1"},
     tiles:[
@@ -552,7 +552,7 @@ const MAP_DATA={
       "00000000000000000000",
       "00000000000000000000",
       "00000000000000000000"]},
-  /* The Breach: Huntsman’s Hollow defence map, 30×24 */
+  /* The Breach: The Hollow Woods defence map, 30×24 */
   town_forest:{n:"The Breach",start:[[5,17],[6,17],[7,17],[7,18],[8,18],[9,18]],siege:1,guard:"Blighted Sapphire",spawnOn:"Ashgrass",hide:{"area":[15,13,29,23],"door":[[13,17],[14,17],[13,18],[14,18]]},relicChests:1,
     key:{".":"Ashgrass", "_":"Void", "f":"Dead Wood", "y":"Cursed Thicket", "W":"Stone Wall", "F":"Flagstones", "B":"Stone Bridge", "P":"Blighted Sapphire", "a":"Great Tree + pick 1", "b":"Dead Wood + pick 1", "c":"Dead Wood + pick 5", "d":"Dead Wood + pick 3", "e":"Ashgrass #1", "g":"Ashgrass #2", "h":"Ashgrass #3", "i":"Barricade + pick 2", "j":"Vase + pick 1", "k":"Stone Bridge + chest-gold"},
     tiles:[
@@ -605,7 +605,7 @@ const MAP_DATA={
       "400000000000000300000000000033",
       "400000000000000333000000000330",
       "000000000000000003333333333300"]},
-  /* Defence 2: Huntsman’s Hollow defence map, 15×15 */
+  /* Defence 2: The Hollow Woods defence map, 15×15 */
   forestDef2:{n:"Defence 2",start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]],
     key:{".":"Ashgrass", "w":"Black Water", "^":"Boulders", "f":"Dead Wood", "s":"Ankle-deep Water", "a":"Ankle-deep Water + reeds-2", "b":"Ankle-deep Water + lilypad-2", "c":"Ankle-deep Water + lilypad-1"},
     tiles:[
