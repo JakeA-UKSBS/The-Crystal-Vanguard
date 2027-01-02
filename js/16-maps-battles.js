@@ -96,7 +96,7 @@ Object.assign(BIOMES,{
 });
 Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Bog Maze',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'The Breach',townMaps:['forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Defence',townMaps:['mountainDef2']});
 for(const k in BIOMES)BIOMES[k].id=k;
-/* region name with its article: 'the Frostveil Reaches', 'The Labyrinth', 'Huntsman’s Hollow' */
+/* region name with its article: 'the Frostveil Reaches', 'The Labyrinth', 'Sobek’s Mire' */
 const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B);return t[0].toUpperCase()+t.slice(1)};
 /* acts 1 and 2 are drawn from the regions; act 3 is always the Heart of the Blight */
 const ACTS=3;

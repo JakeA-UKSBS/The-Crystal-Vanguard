@@ -1306,7 +1306,7 @@ Object.assign(EVENTS, {
     ]
   },
 
-  /* Huntsman’s Hollow: relic (+2 damage against crystal creatures), or EXP. */
+  /* The Hollow Woods: relic (+2 damage against crystal creatures), or EXP. */
   gnome: {
     t: 'The Gnome Scholar',
     art: 'library',
